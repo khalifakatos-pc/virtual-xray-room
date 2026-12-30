@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شرح غرفة الأشعة الافتراضية — عرض تعليمي للطلبة</title>
+  <style>
+    @font-face {
+      font-family: 'IBM Plex Sans Arabic';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('./assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+    }
+    @font-face {
+      font-family: 'IBM Plex Sans Arabic';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('./assets/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'IBM Plex Sans Arabic';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+    }
+    @font-face {
+      font-family: 'IBM Plex Sans Arabic';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./assets/fonts/ibm-plex-sans-arabic-latin-700-normal.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    :root {
+      --bg-0: #060b15;
+      --bg-1: #0b1426;
+      --card: rgba(15, 23, 42, 0.86);
+      --border: rgba(148, 163, 184, 0.22);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --rose: #fb7185;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      background: var(--bg-0);
+      color: var(--text);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Viewport wrapper */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      bottom: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 82% 14%, rgba(34, 211, 238, 0.12), transparent 36%),
+        radial-gradient(circle at 12% 88%, rgba(245, 158, 11, 0.08), transparent 34%),
+        linear-gradient(180deg, #060b15 0%, #091222 100%);
+    }
+
+    #deck-stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      flex-shrink: 0;
+      transform-origin: center center;
+    }
+
+    /* Individual 16:9 slide */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 40px 48px 34px;
+      border-radius: 22px;
+      border: 1px solid rgba(34, 211, 238, 0.18);
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 90% 8%, rgba(34, 211, 238, 0.14), transparent 38%),
+        radial-gradient(circle at 8% 92%, rgba(245, 158, 11, 0.07), transparent 38%),
+        linear-gradient(145deg, #0b1426 0%, #08101f 62%, #0c172b 100%);
+      background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%, 100% 100%;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: slideIn 0.18s ease-out;
+    }
+
+    .compact-col { gap: 10px !important; }
+    .compact-col .card { padding: 12px 16px; }
+    .compact-col .card-title { font-size: 17.5px; margin-bottom: 4px; }
+    .compact-col .card p,
+    .compact-col .card li,
+    .compact-col .clean-list li { font-size: 14.8px; line-height: 1.46; }
+    .compact-col .clean-list { gap: 7px; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Slide header */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .eyebrow.amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .eyebrow.emerald {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .slide-num {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-size: 56px;
+      line-height: 1.18;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    h2 {
+      font-size: 36px;
+      line-height: 1.24;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 24px;
+      margin-top: 14px;
+      align-items: stretch;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .col-40 { flex: 0 0 39%; }
+    .col-45 { flex: 0 0 43%; }
+    .col-50 { flex: 1; }
+    .col-55 { flex: 0 0 54%; }
+    .col-60 { flex: 0 0 58%; }
+    .col-65 { flex: 0 0 65%; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    .card.cyan { border-color: rgba(34, 211, 238, 0.38); background: rgba(8, 47, 73, 0.34); }
+    .card.amber { border-color: rgba(245, 158, 11, 0.38); background: rgba(120, 53, 15, 0.25); }
+    .card.emerald { border-color: rgba(16, 185, 129, 0.38); background: rgba(6, 78, 59, 0.28); }
+    .card.rose { border-color: rgba(251, 113, 133, 0.38); background: rgba(136, 19, 55, 0.22); }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 16.5px;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: var(--cyan);
+      color: #062130;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    .pin.amber { background: var(--amber); color: #2a1400; }
+    .pin.emerald { background: var(--emerald); color: #022c22; }
+
+    /* Screenshot frame */
+    .shot {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(34, 211, 238, 0.32);
+      background: #020617;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      background: #040914;
+      display: block;
+    }
+
+    .shot.contain img { object-fit: contain; background: #050a14; }
+
+    .shot-label {
+      position: absolute;
+      bottom: 10px;
+      inset-inline-start: 12px;
+      background: rgba(2, 6, 23, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #e2e8f0;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Callout badge positioned over screenshots */
+    .hotspot {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #1f0e00;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+      transform: translate(-50%, -50%);
+    }
+
+    .hotspot.cyan { background: var(--cyan); color: #022230; }
+
+    /* Grid layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .chip.cyan { border-color: rgba(34, 211, 238, 0.45); color: #67e8f9; background: rgba(8, 47, 73, 0.45); }
+    .chip.amber { border-color: rgba(245, 158, 11, 0.45); color: #fde68a; background: rgba(120, 53, 15, 0.35); }
+    .chip.emerald { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; background: rgba(6, 78, 59, 0.35); }
+
+    .chips-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Slide footer */
+    .slide-foot {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* QR Box */
+    .qr-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .qr-box img { width: 156px; height: 156px; display: block; }
+
+    .url-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #a5f3fc;
+      font-size: 18px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .url-pill:hover { background: rgba(34, 211, 238, 0.24); }
+
+    /* Cover special */
+    .cover-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .cover-badge-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(6, 182, 212, 0.08));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      color: var(--cyan);
+      margin-bottom: 18px;
+    }
+
+    .mode-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mode-card .mode-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .mode-card .mode-thumb {
+      height: 155px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: #020617;
+    }
+    .mode-card .mode-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Phone frame */
+    .phone-frame {
+      width: 245px;
+      height: 100%;
+      max-height: 485px;
+      margin: 0 auto;
+      border-radius: 30px;
+      padding: 9px;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 2px solid rgba(148, 163, 184, 0.4);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+      display: flex;
+    }
+    .phone-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 22px;
+    }
+
+    /* Bottom toolbar */
+    #toolbar {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      height: 58px;
+      background: rgba(6, 11, 21, 0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 10px;
+      z-index: 40;
+    }
+
+    #progress-bar {
+      position: fixed;
+      inset-inline-start: 0;
+      bottom: 58px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--amber), var(--cyan));
+      transition: width 0.25s ease;
+      z-index: 45;
+    }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .tb-btn:hover { border-color: var(--cyan); color: #67e8f9; }
+    .tb-btn.primary {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #062130;
+    }
+    .tb-btn.primary:hover { background: #67e8f9; }
+    .tb-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #counter {
+      font-size: 14px;
+      font-weight: 700;
+      color: #cbd5e1;
+      padding: 0 8px;
+      white-space: nowrap;
+    }
+
+    /* Notes Drawer */
+    #notes-drawer {
+      position: fixed;
+      inset-inline: 24px;
+      bottom: 68px;
+      max-width: 960px;
+      margin: 0 auto;
+      background: rgba(11, 20, 38, 0.97);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: #fef3c7;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+      z-index: 50;
+    }
+    #notes-drawer.open { display: block; }
+    #notes-drawer strong { color: #fbbf24; font-size: 14px; display: block; margin-bottom: 4px; }
+    #notes-drawer p { font-size: 15px; line-height: 1.55; color: #f8fafc; }
+
+    /* Overview Grid Modal */
+    #overview {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.96);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    #overview.open { display: flex; }
+    .ov-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .ov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .ov-card {
+      text-align: right;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #f1f5f9;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .ov-card:hover, .ov-card.current { border-color: var(--cyan); background: rgba(8, 47, 73, 0.55); }
+    .ov-card span { color: var(--cyan); font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+    .ov-card div { font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+
+    /* Print to PDF: exact 16:9 landscape, 1 slide per page */
+    @page {
+      size: 13.333in 7.5in landscape;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        width: auto;
+        height: auto;
+        overflow: visible;
+        background: #060b15;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      #viewport {
+        position: static;
+        display: block;
+        padding: 0;
+        background: none;
+      }
+      #deck-stage {
+        position: static;
+        width: 1280px;
+        height: auto;
+        transform: none !important;
+      }
+      .slide {
+        position: relative;
+        display: flex !important;
+        width: 1280px;
+        height: 720px;
+        border-radius: 0;
+        box-shadow: none;
+        break-after: page;
+        page-break-after: always;
+        animation: none !important;
+      }
+      .slide:last-of-type { break-after: auto; page-break-after: auto; }
+      #toolbar, #progress-bar, #notes-drawer, #overview { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <main id="deck-stage" aria-live="polite">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide active" data-title="غرفة الأشعة الافتراضية" data-notes="افتتح المحاضرة بسؤال للطلبة: كيف نجرّب تغيير kVp و mAs ووضعية المريض بدون تعريض أي شخص للإشعاع؟ اطلب منهم مسح رمز QR بموبايلاتهم لفتح المحاكي فوراً.">
+        <div class="slide-top">
+          <span class="eyebrow">دليل الطلبة العملي • أجهزة الأشعة والتصوير الرقمي</span>
+          <span class="slide-num ltr">01 / 12</span>
+        </div>
+        <div class="cover-grid">
+          <div class="col" style="gap: 18px;">
+            <div class="cover-badge-icon" aria-hidden="true">☢</div>
+            <h1>غرفة الأشعة الافتراضية</h1>
+            <p class="subtitle" style="font-size: 22px; color: #cbd5e1;">
+              دليلك العملي خطوة بخطوة لاستخدام محاكي الأشعة ثلاثي الأبعاد على الكمبيوتر والموبايل — بدون إشعاع وبدون تنصيب.
+            </p>
+            <div class="chips-row" style="margin-top: 4px;">
+              <span class="chip cyan">مجاني ويعمل أوفلاين <span class="ltr">PWA</span></span>
+              <span class="chip amber">عربي / <span class="ltr">EN</span></span>
+              <span class="chip emerald">كمبيوتر وموبايل</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px; margin-top: 10px;">
+              <div class="qr-box">
+                <img src="./assets/qr-app.svg" alt="QR Code لفتح غرفة الأشعة الافتراضية" />
+              </div>
+              <div class="col" style="gap: 8px;">
+                <div style="font-size: 16px; color: #e2e8f0; font-weight: 700;">امسح الرمز بالموبايل أو افتح الرابط:</div>
+                <a class="url-pill" href="../" target="_blank" rel="noopener">
+                  <span class="ltr">virtual-xray-room.onrender.com</span>
+                </a>
+                <div style="font-size: 13.5px; color: #94a3b8;">
+                  محاكاة تعليمية مبنية على قانون <span class="ltr">Beer-Lambert</span> وجداول <span class="ltr">NIST DB 126</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col" style="height: 100%; justify-content: center;">
+            <div class="shot" style="width: 100%; aspect-ratio: 16 / 10; height: auto;">
+              <img src="./assets/room_ghost.webp" alt="لقطة من غرفة الأشعة الافتراضية" />
+              <span class="shot-label">غرفة <span class="ltr">DR</span> + صورة صدر <span class="ltr">PA</span> فورية</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>استخدم الأسهم <span class="ltr">← / →</span> للتنقل • <span class="ltr">F</span> ملء الشاشة • <span class="ltr">N</span> ملاحظات المحاضر</span>
+          <span>للتعليم والتدريب فقط — ليست للتشخيص الطبي</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: 4 MODES OVERVIEW -->
+      <section class="slide" data-title="ماذا ستتعلم؟ الأوضاع الأربعة" data-notes="أعطِ الطلبة خريطة سريعة للأزرار الأربعة في الشريط العلوي. أكّد إن كل وضع يكمّل الثاني: نمارس في الغرفة، نفهم الداخل في الأنبوبة، نشوف المنحنيات في المختبر، ونختبر أنفسنا في السيناريوهات.">
+        <div class="slide-top">
+          <span class="eyebrow">نظرة عامة على التطبيق</span>
+          <span class="slide-num ltr">02 / 12</span>
+        </div>
+        <h2>4 أوضاع تعليمية داخل رابط واحد</h2>
+        <p class="subtitle">انتقل بينها في أي وقت من الشريط العلوي حسب موضوع المحاضرة أو التمرين المطلوب.</p>
+        <div class="slide-body" style="align-items: center;">
+          <div class="grid-4" style="width: 100%;">
+            <article class="mode-card" style="border-color: rgba(34,211,238,.45);">
+              <div class="mode-thumb"><img src="./assets/room_ghost.webp" alt="غرفة الأشعة" /></div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="pin">1</span>
+                <strong style="font-size:19px;">غرفة الأشعة</strong>
+              </div>
+              <p style="font-size:14.5px; color:#cbd5e1; line-height:1.5;">
+                تحريك الأنبوبة وضبط المجال <span class="ltr">Collimator</span> واختيار <span class="ltr">kVp / mAs / SID</span> وأخذ صورة فورية ومقارنتها.
+              </p>
+            </article>
+            <article class="mode-card" style="border-color: rgba(245,158,11,.42);">
+              <div class="mode-thumb"><img src="./assets/tube_overview.webp" alt="تشريح الأنبوبة" /></div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="pin amber">2</span>
+                <strong style="font-size:19px;">تشريح الأنبوبة</strong>
+              </div>
+              <p style="font-size:14.5px; color:#cbd5e1; line-height:1.5;">
+                مقطع ثلاثي الأبعاد لـ 10 أجزاء داخل أنبوبة الأشعة مع الإلكترونات والأنود الدوّار و<span class="ltr">Heel Effect</span>.
+              </p>
+            </article>
+            <article class="mode-card" style="border-color: rgba(16,185,129,.42);">
+              <div class="mode-thumb"><img src="./assets/physics_lab.webp" alt="مختبر الفيزياء" /></div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="pin emerald">3</span>
+                <strong style="font-size:19px;">مختبر الفيزياء</strong>
+              </div>
+              <p style="font-size:14.5px; color:#cbd5e1; line-height:1.5;">
+                طيف الأشعة قبل وبعد الترشيح، منحنيات <span class="ltr">μ/ρ</span> و <span class="ltr">K-edge</span>، التربيع العكسي، وقاعدة <span class="ltr">15%</span>.
+              </p>
+            </article>
+            <article class="mode-card" style="border-color: rgba(168,85,247,.42);">
+              <div class="mode-thumb"><img src="./assets/scenarios.webp" alt="سيناريوهات التدريب" /></div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="pin" style="background:#c084fc; color:#2e1065;">4</span>
+                <strong style="font-size:19px;">سيناريوهات التدريب</strong>
+              </div>
+              <p style="font-size:14.5px; color:#cbd5e1; line-height:1.5;">
+                5 حالات سريرية وفيزيائية متدرجة مع تصحيح تلقائي من <span class="ltr">100%</span> وملاحظات تصحيح لكل خطأ.
+              </p>
+            </article>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>كل التغييرات تتزامن مباشرة بين الأوضاع الأربعة</span>
+          <span>غرفة الأشعة الافتراضية</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: INTERFACE TOUR -->
+      <section class="slide" data-title="جولة سريعة في الواجهة" data-notes="أشر إلى الأرقام على الشاشة: (1) الشريط العلوي، (2) زر EN ووضع البروجكتور، (3) الغرفة 3D، (4) عارض الصورة، (5) زر التبديل إلى لوحة التحكم. ذكّرهم أن صورة الصدر تظهر جاهزة أول ما يفتح الموقع.">
+        <div class="slide-top">
+          <span class="eyebrow">أولاً: التعرف على الشاشة</span>
+          <span class="slide-num ltr">03 / 12</span>
+        </div>
+        <h2>خريطة الواجهة الرئيسية عند فتح الموقع</h2>
+        <div class="slide-body">
+          <div class="col col-65" style="justify-content: center;">
+            <div class="shot" style="width: 100%; aspect-ratio: 16 / 10;">
+              <img src="./assets/room_ghost.webp" alt="خريطة الواجهة الرئيسية" />
+              <span class="hotspot" style="top: 4.5%; left: 50%;">1</span>
+              <span class="hotspot cyan" style="top: 4.5%; left: 12%;">2</span>
+              <span class="hotspot" style="top: 52%; left: 68%;">3</span>
+              <span class="hotspot cyan" style="top: 52%; left: 19%;">4</span>
+              <span class="hotspot" style="top: 23.5%; left: 17%;">5</span>
+            </div>
+          </div>
+          <div class="col" style="flex: 1; justify-content: center;">
+            <ul class="clean-list">
+              <li><span class="pin amber">1</span><div><strong>الشريط العلوي:</strong> التنقل بين الأوضاع الأربعة (غرفة · أنبوبة · مختبر · سيناريوهات).</div></li>
+              <li><span class="pin">2</span><div><strong>اللغة والبروجكتور والصوت:</strong> تبديل فوري عربي / <span class="ltr">EN</span>، وضع عرض القاعة بخط أوضح، وكتم/تفعيل الصوت ونافذة المعلومات.</div></li>
+              <li><span class="pin amber">3</span><div><strong>غرفة الأشعة ثلاثية الأبعاد:</strong> اسحب لتدوير الكاميرا، قرّب بالعجلة/الإصبعين، وراقب ضوء <span class="ltr">Collimator</span> على المريض.</div></li>
+              <li><span class="pin">4</span><div><strong>عارض الصورة الشعاعية:</strong> يعرض صورة <span class="ltr">Chest PA</span> جاهزة من أول ثانية مع مؤشرات <span class="ltr">kVp / mAs / DAP / EI</span>.</div></li>
+              <li><span class="pin amber">5</span><div><strong>التبويب الجانبي «التحكم»:</strong> يفتح جميع إعدادات الجهاز والمحطة والتموضع والتعريض.</div></li>
+            </ul>
+            <div class="card cyan" style="margin-top: 6px; padding: 12px 16px;">
+              <p style="font-size:14.5px;">💡 <strong>نصيحة للعرض:</strong> اضغط زر <strong>«طي اللوحة»</strong> داخل الغرفة لتكبير المشهد <span class="ltr">3D</span> على كامل شاشة البروجكتور.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>على شاشات الكمبيوتر تظهر الصورة والغرفة جنباً إلى جنب</span>
+          <span>الشريط العلوي • <span class="ltr">Viewport</span> • عارض الصورة</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: TUBE MOVEMENT & COLLIMATION -->
+      <section class="slide" data-title="تحريك الأنبوبة والـ Collimation" data-notes="بيّن للطلبة الفرق بين تحريك الكاميرا وتحريك الأنبوبة — خصوصاً على الموبايل حتى لا يتعارض اللمس! ثم اسحب الأنبوبة بعيداً عن المركز ليشاهدوا خطأ القصّ Cone-Cut باللون الأبيض في الصورة.">
+        <div class="slide-top">
+          <span class="eyebrow">غرفة الأشعة 3D</span>
+          <span class="slide-num ltr">04 / 12</span>
+        </div>
+        <h2>كيف تحرّك أنبوبة الأشعة وتضبط المجال؟</h2>
+        <div class="slide-body">
+          <div class="col col-40" style="justify-content: center;">
+            <div class="card amber">
+              <div class="card-title"><span class="pin amber">1</span> زر التبديل: كاميرا ← أنبوبة</div>
+              <p>فعّل زر <strong>«تحريك الأنبوبة»</strong> لتظهر مقابض السحب مباشرة حول رأس الأنبوبة، بدون أن تدور الكاميرا بالغلط (خصوصاً على الموبايل).</p>
+            </div>
+            <div class="card cyan">
+              <div class="card-title"><span class="pin">2</span> معنى الحلقات الملونة</div>
+              <ul class="clean-list" style="margin-top:4px;">
+                <li><span style="color:#22d3ee; font-weight:700;">●</span><span><strong>الحلقة الزرقاء (<span class="ltr">X / Y</span>):</strong> تحريك مركز الأنبوبة أفقياً وعمودياً.</span></li>
+                <li><span style="color:#fbbf24; font-weight:700;">●</span><span><strong>الحلقة الصفراء <span class="ltr">(SID)</span>:</strong> تقريب أو إبعاد الأنبوبة عن الكاشف <span class="ltr">(70–200 cm)</span>.</span></li>
+              </ul>
+            </div>
+            <div class="card rose">
+              <div class="card-title">⚠️ جرّب الخطأ متعمّداً!</div>
+              <p>وجّه الأنبوبة خارج الكاشف أو أمِلها بقوة مع تشغيل الشبكة لترى تحذير <strong>القصّ (<span class="ltr">Cone-Cut</span>)</strong> و<strong>قطع الشبكة (<span class="ltr">Grid Cutoff</span>)</strong> — ثم اضغط <strong>«محاذاة تلقائية للمركز»</strong>.</p>
+            </div>
+          </div>
+          <div class="col col-60" style="justify-content: center;">
+            <div class="shot" style="width: 100%; aspect-ratio: 16 / 10;">
+              <img src="./assets/compare_ab.webp" alt="مقابض السحب على أنبوبة الأشعة ومقارنة A/B" />
+              <span class="hotspot" style="top: 50%; left: 70%;">2</span>
+              <span class="hotspot cyan" style="top: 17%; left: 87%;">1</span>
+              <span class="shot-label">مقابض سحب <span class="ltr">X/Y</span> (أزرق) و <span class="ltr">SID</span> (أصفر) + شريط الإحداثيات الحي</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>تتبع زوايا الإمالة في محورين: رأسي/ذيلي <span class="ltr">(CC ±45°)</span> وجانبي <span class="ltr">(ML ±25°)</span></span>
+          <span>تذكّر: <span class="ltr">Collimation</span> أضيق = جرعة <span class="ltr">DAP</span> أقل</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: STATIONS, EXAMS & PHANTOMS -->
+      <section class="slide" data-title="اختيار الفحص والوضعية والمحطة" data-notes="بدّل أمام الطلبة بين Chest PA على حامل الصدر و Hand PA على الطاولة، وشغّل زر «تشريح شفاف» ليروا كيف تقع العظام داخل جسم المريض وتطابق الصورة الناتجة تماماً.">
+        <div class="slide-top">
+          <span class="eyebrow">التموضع السريري</span>
+          <span class="slide-num ltr">05 / 12</span>
+        </div>
+        <h2>الفحوصات الخمسة وتغيير وضعية المريض</h2>
+        <div class="slide-body">
+          <div class="col col-60" style="justify-content: center;">
+            <div class="shot" style="width: 100%; aspect-ratio: 16 / 10;">
+              <img src="./assets/hand_pa.webp" alt="فحص اليد PA على الطاولة" />
+              <span class="shot-label">مثال: اليد <span class="ltr">Hand PA</span> على الطاولة — <span class="ltr">SID 100 cm</span> تلقائياً</span>
+            </div>
+          </div>
+          <div class="col col-40 compact-col" style="justify-content: center;">
+            <div class="card cyan">
+              <div class="card-title">محطتا التصوير</div>
+              <p><strong>• حامل الصدر <span class="ltr">(Upright Bucky)</span>:</strong> افتراضي للصدر والجمجمة <span class="ltr">(SID 180 cm)</span>.<br>
+              <strong>• الطاولة <span class="ltr">(Table)</span>:</strong> افتراضي لليد والركبة ومصفوفة المعايرة <span class="ltr">(SID 100 cm)</span>.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">الفحوصات والوضعيات المتاحة</div>
+              <div class="chips-row" style="margin-top:6px;">
+                <span class="chip cyan">الصدر <span class="ltr">PA / AP</span></span>
+                <span class="chip cyan">اليد <span class="ltr">PA</span></span>
+                <span class="chip cyan">الركبة <span class="ltr">AP / LAT</span></span>
+                <span class="chip cyan">الجمجمة <span class="ltr">AP / LAT</span></span>
+                <span class="chip amber">مصفوفة المعايرة <span class="ltr">Step-Wedge</span></span>
+              </div>
+            </div>
+            <div class="card emerald">
+              <div class="card-title">أزرار تساعدك على الفهم</div>
+              <p><strong>• تشريح شفاف <span class="ltr">(Ghost)</span>:</strong> يُظهر العظام والرئتين داخل المريض مباشرة.<br>
+              <strong>• غرسة معدنية:</strong> تضيف شريحة تيتانيوم أو جسم معدني لملاحظة الامتصاص العالي.<br>
+              <strong>• زوايا الكاميرا:</strong> جرّب <strong>«زاوية الشعاع <span class="ltr">(Beam-Eye)</span>»</strong> لترى ما يراه الكاشف.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>تتبدل وضعية المجسّم البشري تلقائياً (واقف · جالس · مستلقٍ · جانبي) مع كل فحص</span>
+          <span>استخدم «مصفوفة المعايرة» لشرح قانون <span class="ltr">Beer-Lambert</span></span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: CONSOLE & EXPOSURE PARAMETERS -->
+      <section class="slide" data-title="لوحة التحكم وعوامل التعريض" data-notes="هذا أهم سلايد في فيزياء التصوير! اجعل الطلبة يغيّرون عاملاً واحداً فقط في كل مرة (Control Variable) ويسجّلوا أثره على EI و DAP ووضوح العظم/الرئة.">
+        <div class="slide-top">
+          <span class="eyebrow">لوحة التحكم <span class="ltr">(Console)</span></span>
+          <span class="slide-num ltr">06 / 12</span>
+        </div>
+        <h2>ماذا يغيّر كل عامل في الصورة والجرعة؟</h2>
+        <div class="slide-body">
+          <div class="col col-45" style="justify-content: center;">
+            <div class="shot" style="width: 100%; aspect-ratio: 16 / 10;">
+              <img src="./assets/console.webp" alt="لوحة التحكم وعوامل التعريض" />
+              <span class="shot-label">اضبط الإعدادات ثم اضغط زر «تعريض»</span>
+            </div>
+          </div>
+          <div class="col" style="flex: 1; justify-content: center; gap: 12px;">
+            <div class="grid-2">
+              <div class="card cyan">
+                <div class="card-title"><span class="ltr">kVp (40–150)</span></div>
+                <p>طاقة الفوتونات والاختراق. أعلى = تباين أقل (درجات رمادية أكثر) وقدرة اختراق أعلى للصدر والعظم السميك.</p>
+              </div>
+              <div class="card amber">
+                <div class="card-title"><span class="ltr">mAs (0.5–400)</span></div>
+                <p>كمية الفوتونات. أقل = تشويش حبيبي <span class="ltr">(Noise)</span>. الضعف = ضعف الجرعة ومؤشر التعريض <span class="ltr">(EI)</span>.</p>
+              </div>
+              <div class="card">
+                <div class="card-title"><span class="ltr">SID / OID</span></div>
+                <p>رفع <span class="ltr">SID</span> يقلل التكبير ويخفض الشدة بالتربيع العكسي. رفع <span class="ltr">OID</span> يزيد التكبير وضبابية الحواف <span class="ltr">(Ug)</span>.</p>
+              </div>
+              <div class="card">
+                <div class="card-title">الشبكة <span class="ltr">(Grid 8:1 / 12:1)</span></div>
+                <p>تزيل التشتت فتحسّن التباين في المناطق السميكة، لكنها تتطلب زيادة <span class="ltr">mAs</span> لتعويض عامل <span class="ltr">Bucky</span>.</p>
+              </div>
+            </div>
+            <div class="card emerald" style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
+              <div>
+                <strong style="font-size:16.5px; color:#6ee7b7;">البؤرة (<span class="ltr">Focal Spot</span>) والترشيح (<span class="ltr">Al Filter</span>)</strong>
+                <p style="font-size:14.5px; margin-top:2px;">بؤرة صغيرة <span class="ltr">0.6 mm</span> لحدة اليد • مرشح <span class="ltr">Al</span> أعلى يزيل الأشعة الضعيفة ويقسي الحزمة.</p>
+              </div>
+              <span class="chip emerald" style="flex-shrink:0;">المقياس التوضيحي <span class="ltr">×3.5</span></span>
+            </div>
+            <div style="display:flex; gap:10px; font-size:14px; color:#cbd5e1;">
+              <span class="chip"><span class="ltr">EI 200–400</span> مثالي</span>
+              <span class="chip amber"><span class="ltr">EI &lt; 150</span> ناقص</span>
+              <span class="chip" style="border-color:rgba(251,113,133,.5); color:#fda4af;"><span class="ltr">EI &gt; 600</span> زائد</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>يتحدث العرض بمعاينة سريعة أثناء السحب، وتُحفظ لقطة عالية الدقة <span class="ltr">512×512</span> عند الضغط على «تعريض»</span>
+          <span>قيم <span class="ltr">ESD / DAP / EI</span> تقديرات تعليمية</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: RADIOGRAPH VIEWER & A/B COMPARE -->
+      <section class="slide" data-title="عارض الصورة ومقارنة A/B" data-notes="أفضل نشاط عملي في القاعة: التقط Chest PA عند 115 kVp كـ A، ثم خفّض kVp إلى 75 والتقط B، واضغط مقارنة A/B! سيرى الطلبة فوراً فرق الاختراق ومؤشر EI (-247) وفرق DAP (-12.2).">
+        <div class="slide-top">
+          <span class="eyebrow">تحليل الصورة الرقمية</span>
+          <span class="slide-num ltr">07 / 12</span>
+        </div>
+        <h2>عارض الصورة الشعاعية ومقارنة لقطتين <span class="ltr">A / B</span></h2>
+        <div class="slide-body">
+          <div class="col col-60" style="justify-content: center;">
+            <div class="shot" style="width: 100%; aspect-ratio: 16 / 10;">
+              <img src="./assets/compare_ab.webp" alt="مقارنة A/B بين 115 kVp و 75 kVp" />
+              <span class="shot-label">مثال حقيقي: <span class="ltr">A: 115 kVp</span> مقابل <span class="ltr">B: 75 kVp</span> — لاحظ <span class="ltr">ΔEI = -247</span></span>
+            </div>
+          </div>
+          <div class="col col-40 compact-col" style="justify-content: center;">
+            <div class="card cyan">
+              <div class="card-title">وضعا عرض السطوع</div>
+              <p><strong>• ثابت تعليمي (افتراضي):</strong> يُظهر أثر نقص/زيادة <span class="ltr">mAs</span> و <span class="ltr">kVp</span> مباشرة بالعين (فاتح جداً أو داكن جداً).<br>
+              <strong>• <span class="ltr">DR</span> تلقائي:</strong> يحاكي أجهزة المستشفى بتعديل السطوع تلقائياً، فيبان الخطأ في التشويش ومؤشر <span class="ltr">EI</span>.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">أدوات الفاحص</div>
+              <ul class="clean-list">
+                <li><span class="pin">1</span><span><strong><span class="ltr">WW / WL</span>:</strong> عرض ومستوى النافذة + عكس التدرج وتكبير حتى <span class="ltr">4×</span>.</span></li>
+                <li><span class="pin">2</span><span><strong>تحذير التشبع والقص:</strong> يلوّن المناطق المفقودة (أحمر تشبع، أزرق نقص فوتونات).</span></li>
+                <li><span class="pin">3</span><span><strong>علامات الرصاص:</strong> <span class="ltr">R / L</span> والوضعية <span class="ltr">(PA / AP / LAT)</span> في الجانب التشريحي الصحيح.</span></li>
+              </ul>
+            </div>
+            <div class="card amber">
+              <div class="card-title">خطوات المقارنة <span class="ltr">A / B</span></div>
+              <p>التقط صورتين (آخر 4 لقطات محفوظة)، عيّن <strong><span class="ltr">A</span></strong> و<strong><span class="ltr">B</span></strong>، واضغط <strong>«مقارنة <span class="ltr">A/B</span>»</strong> لعرض <span class="ltr">(ΔkVp · ΔmAs · ΔDAP · ΔEI)</span>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>تبقى قيم <span class="ltr">WW / WL</span> مقفلة أثناء المقارنة حتى تكون المقارنة عادلة علمياً</span>
+          <span>الأبيض الساطع في الحواف = منطقة محجوبة بالـ <span class="ltr">Collimator</span></span>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: X-RAY TUBE CUTAWAY -->
+      <section class="slide" data-title="تشريح أنبوبة الأشعة 3D" data-notes="انقر على «الأنود الدوّار» ثم اضغط «نبضة أشعة تجريبية» وارفِع kVp من 52 إلى 120 ليلاحظ الطلبة سرعة الإلكترونات وتوهج المسار البؤري! واشرح لهم كيف يظهر تأثير الكعب أعلى جهة الكاثود.">
+        <div class="slide-top">
+          <span class="eyebrow amber">ثانياً: تشريح الأنبوبة</span>
+          <span class="slide-num ltr">08 / 12</span>
+        </div>
+        <h2>استكشف داخل أنبوبة الأشعة خطوة بخطوة</h2>
+        <div class="slide-body">
+          <div class="col col-60" style="justify-content: center;">
+            <div class="shot" style="width: 100%; aspect-ratio: 16 / 10;">
+              <img src="./assets/tube_overview.webp" alt="مقطع أنبوبة الأشعة ثلاثية الأبعاد" />
+              <span class="shot-label">انقر على أي جزء داخل المجسم <span class="ltr">3D</span> لتقريب الكاميرا وقراءة أهميته السريرية</span>
+            </div>
+          </div>
+          <div class="col col-40 compact-col" style="justify-content: center;">
+            <div class="card amber">
+              <div class="card-title">10 أجزاء تفاعلية قابلة للنقر</div>
+              <div class="chips-row" style="margin-top:4px; gap:6px;">
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">فتيلة الكاثود</span>
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">كوب التجميع</span>
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">حزمة الإلكترونات</span>
+                <span class="chip amber" style="padding:4px 10px; font-size:13.5px;">الأنود الدوّار</span>
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">المحرك والمحامل</span>
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">المسار البؤري</span>
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">الغلاف المفرّغ</span>
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">الدرع والزيت</span>
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">النافذة والمرشح</span>
+                <span class="chip" style="padding:4px 10px; font-size:13.5px;">المحدد والمرآة</span>
+              </div>
+            </div>
+            <div class="card cyan">
+              <div class="card-title">تجربة حية داخل الأنبوبة</div>
+              <p>اضغط <strong>«نبضة أشعة تجريبية»</strong> ثم غيّر:<br>
+              • <strong><span class="ltr">kVp</span></strong> ← سرعة الإلكترونات.<br>
+              • <strong><span class="ltr">mAs</span></strong> ← كثافة الحزمة والحمل الحراري <span class="ltr">(HU)</span>.<br>
+              • <strong>البؤرة <span class="ltr">(0.6 / 1.2 mm)</span></strong> ← مساحة الاصطدام.<br>
+              • <strong>الترشيح / المحدد</strong> ← سماكة <span class="ltr">Al</span> وفتحة الشفرات.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">تأثير الكعب الأنودي <span class="ltr">(Heel Effect)</span></div>
+              <p>شدة الحزمة <strong>أعلى جهة الكاثود <span class="ltr">(120%)</span></strong> و<strong>أقل جهة الأنود <span class="ltr">(75%)</span></strong> — لذا نضع الجزء الأسمك جهة الكاثود.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>يتحول نحو <span class="ltr">99%</span> من طاقة الإلكترونات إلى حرارة؛ لذا يدور الأنود لحماية الهدف</span>
+          <span>استخدم «إعادة العرض» للعودة للمشهد الكامل</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: PHYSICS LAB -->
+      <section class="slide" data-title="مختبر الفيزياء والرسوم البيانية" data-notes="ممتاز لشرح الفيزياء النظرية بصرياً! ارفع kVp فوق 69.5 ليشاهد الطلبة ظهور قمم التنجستن المميزة (Kα و Kβ)، ثم ارفع مرشح Al من 1 إلى 5 mm ليروا تقسية الحزمة وارتفاع HVL.">
+        <div class="slide-top">
+          <span class="eyebrow emerald">ثالثاً: مختبر الفيزياء</span>
+          <span class="slide-num ltr">09 / 12</span>
+        </div>
+        <h2>5 أدوات بيانية لفهم الفيزياء وراء الصورة</h2>
+        <div class="slide-body">
+          <div class="col col-60" style="justify-content: center;">
+            <div class="shot" style="width: 100%; aspect-ratio: 16 / 10;">
+              <img src="./assets/physics_lab.webp" alt="مختبر الفيزياء ومنحنيات NIST" />
+              <span class="shot-label">منحنيات <span class="ltr">NIST DB 126</span> + طيف الأشعة + <span class="ltr">Beer-Lambert</span> + قاعدة <span class="ltr">15%</span></span>
+            </div>
+          </div>
+          <div class="col col-40 compact-col" style="justify-content: center;">
+            <ul class="clean-list">
+              <li><span class="pin">1</span><div><strong>طيف الأشعة <span class="ltr">(Bremsstrahlung)</span>:</strong> يقارن الطيف قبل وبعد الترشيح. ارفع <span class="ltr">kVp &gt; 69.5</span> لترى قمتي التنجستن <strong><span class="ltr">Kα / Kβ</span></strong> ولاحظ ارتفاع <strong><span class="ltr">HVL</span></strong> عند زيادة <span class="ltr">Al</span>.</div></li>
+              <li><span class="pin emerald">2</span><div><strong>منحنيات التوهين <span class="ltr">(μ/ρ)</span>:</strong> اختر أي مادة من 10 مواد لترى هيمنة الكهروضوئية وكومبتون وحواف الامتصاص <span class="ltr">(I: 33.2 · Ba: 37.4 · Pb: 88.0 keV)</span>.</div></li>
+              <li><span class="pin">3</span><div><strong>مقياس النفاذية <span class="ltr">(Beer-Lambert)</span>:</strong> غيّر المادة والسماكة لمتابعة نسبة الفوتونات النافذة <span class="ltr">I / I₀ %</span> والكثافة الضوئية <span class="ltr">OD</span>.</div></li>
+              <li><span class="pin">4</span><div><strong>قانون التربيع العكسي:</strong> يحسب شدة الإشعاع النسبية عند <span class="ltr">SID</span> الحالي مقارنة بـ <span class="ltr">100 cm</span>.</div></li>
+              <li><span class="pin amber">5</span><div><strong>مساعد قاعدة <span class="ltr">15%</span>:</strong> يقارن قبل/بعد <span class="ltr">(+15% kVp, ÷2 mAs)</span> مع زر تطبيق مباشر لتقليل الجرعة.</div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>جرّب التبديل بين مولد <strong>تردد عالٍ (<span class="ltr">HF</span>)</strong> و<strong>أحادي الطور (<span class="ltr">1-Phase</span>)</strong> لمقارنة كفاءة الطيف</span>
+          <span>بيانات التوهين من <span class="ltr">NIST Standard Reference DB 126</span></span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: CLINICAL SCENARIOS -->
+      <section class="slide" data-title="سيناريوهات التدريب والتقييم" data-notes="يمكنك استخدام السيناريوهات كـ Quiz عملي في المعمل: كل طالب يحل الحالة ويصوّر شاشة درجته النهائية قبل ما يضغط على زر «تطبيق الإعدادات المثالية».">
+        <div class="slide-top">
+          <span class="eyebrow" style="background:rgba(168,85,247,.16); border-color:rgba(192,132,252,.45); color:#e9d5ff;">رابعاً: سيناريوهات التدريب</span>
+          <span class="slide-num ltr">10 / 12</span>
+        </div>
+        <h2>تدرّب على 5 حالات سريرية بتصحيح تلقائي</h2>
+        <div class="slide-body">
+          <div class="col col-55">
+            <div class="shot" style="height: 100%;">
+              <img src="./assets/scenarios.webp" alt="سيناريوهات التدريب السريري" />
+              <span class="shot-label">5 حالات متدرجة الصعوبة مع درجة من <span class="ltr">100%</span> وملاحظات تصحيحية</span>
+            </div>
+          </div>
+          <div class="col" style="flex: 1; justify-content: center;">
+            <div class="card">
+              <div class="card-title">الحالات المتاحة</div>
+              <ul class="clean-list" style="margin-top:4px; gap:7px;">
+                <li><span class="chip emerald" style="padding:2px 9px; font-size:12.5px;">مبتدئ</span><span><strong>1.</strong> أشعة صدر <span class="ltr">Chest PA</span> قياسية (9 معايير)</span></li>
+                <li><span class="chip emerald" style="padding:2px 9px; font-size:12.5px;">مبتدئ</span><span><strong>2.</strong> أشعة يد <span class="ltr">Hand PA</span> عالية الدقة (8 معايير)</span></li>
+                <li><span class="chip amber" style="padding:2px 9px; font-size:12.5px;">متوسط</span><span><strong>3.</strong> ركبة <span class="ltr">AP</span> مع تثبيت معدني (8 معايير)</span></li>
+                <li><span class="chip amber" style="padding:2px 9px; font-size:12.5px;">متوسط</span><span><strong>4.</strong> التحكم بالتشتت والشبكة <span class="ltr">Grid</span> (5 معايير)</span></li>
+                <li><span class="chip" style="padding:2px 9px; font-size:12.5px; border-color:rgba(251,113,133,.45); color:#fda4af;">متقدم</span><span><strong>5.</strong> مبدأ <span class="ltr">ALARA</span> وحدة الصورة (6 معايير)</span></li>
+              </ul>
+            </div>
+            <div class="card cyan">
+              <div class="card-title">كيف تحل أي سيناريو؟</div>
+              <p style="line-height:1.7;">
+                <strong>①</strong> اختر الحالة واقرأ وصف المريض.<br>
+                <strong>②</strong> اضبط الجهاز من الأزرار السريعة أو انتقل للغرفة <span class="ltr">3D</span>.<br>
+                <strong>③</strong> اضغط <strong>«تقييم الأداء»</strong> لتحصل على درجتك والسبب العلمي لكل خطأ.<br>
+                <strong>④</strong> بعدها جرّب <strong>«تطبيق الإعدادات المثالية»</strong> للمقارنة!
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>يحتفظ التطبيق بأعلى درجة حققتها في كل حالة خلال الجلسة</span>
+          <span>يمكنك إرسال لقطة الدرجة للمحاضر كنشاط عملي</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: MOBILE & PROJECTOR / ENGLISH -->
+      <section class="slide" data-title="الاستخدام على الموبايل ووضع القاعة" data-notes="وضّح للطلبة أصحاب الموبايلات كيف يسحبون الشريط السفلي لرفع/خفض لوحة التحكم. وأوضِح لبقية الأساتذة والطلبة إن زر EN يبدّل جميع المصطلحات للإنجليزية فوراً.">
+        <div class="slide-top">
+          <span class="eyebrow">مرونة الأجهزة واللغة</span>
+          <span class="slide-num ltr">11 / 12</span>
+        </div>
+        <h2>يشتغل بسلاسة على الموبايل + وضع القاعة (<span class="ltr">EN</span>)</h2>
+        <div class="slide-body" style="align-items: center;">
+          <div class="col" style="flex: 0 0 28%; height: 100%; justify-content: center;">
+            <div class="phone-frame">
+              <img src="./assets/mobile_room.webp" alt="التطبيق على الموبايل 390px" />
+            </div>
+          </div>
+          <div class="col" style="flex: 1; height: 100%; justify-content: center; gap: 14px;">
+            <div class="shot" style="width: 100%; max-width: 560px; aspect-ratio: 16 / 10; align-self: center;">
+              <img src="./assets/en_projector.webp" alt="النسخة الإنجليزية مع وضع البروجكتور" />
+              <span class="shot-label">وضع الإنجليزية <span class="ltr">(LTR)</span> + تكبير خط البروجكتور لقاعات المحاضرات</span>
+            </div>
+            <div class="grid-3">
+              <div class="card cyan" style="padding:12px 14px;">
+                <div class="card-title" style="font-size:15.5px;">📱 الشريط السفلي</div>
+                <p style="font-size:13.5px;">اسحبه للأعلى/الأسفل مع 4 تبويبات: التحكم · الصورة · التموضع · الجرعة + زر <strong>«تعريض»</strong> عائم.</p>
+              </div>
+              <div class="card amber" style="padding:12px 14px;">
+                <div class="card-title" style="font-size:15.5px;">📶 يشتغل أوفلاين</div>
+                <p style="font-size:13.5px;">افتح الرابط مرة واحدة على الإنترنت؛ بعدها يحفظه المتصفح ويعمل حتى مع ضعف الشبكة في القاعة.</p>
+              </div>
+              <div class="card emerald" style="padding:12px 14px;">
+                <div class="card-title" style="font-size:15.5px;">🌐 عربي / إنجليزي</div>
+                <p style="font-size:13.5px;">اضغط <span class="ltr">EN / AR</span> للتبديل الفوري بين الواجهة العربية والإنجليزية ومراجعة المصطلحات الدولية.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>متوافق مع شاشات الموبايل الصغيرة حتى عرض <span class="ltr">360px</span> بدون تمرير أفقي</span>
+          <span>أيقونة ⓘ تعرض المراجع العلمية وحدود المحاكاة</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: HANDS-ON ASSIGNMENT / CLOSING -->
+      <section class="slide" data-title="واجب عملي سريع للطلبة" data-notes="اختم المحاضرة بالثلاث مهام العملية الموضحة هنا واطلب من الطلبة فتح الرابط الآن وتنفيذها ومقارنة النتائج مع زملائهم. بالتوفيق!">
+        <div class="slide-top">
+          <span class="eyebrow emerald">التطبيق العملي الآن</span>
+          <span class="slide-num ltr">12 / 12</span>
+        </div>
+        <h2>3 تحديات عملية سريعة تبدأ بها الآن</h2>
+        <div class="slide-body" style="align-items: center;">
+          <div class="col col-60" style="gap: 16px;">
+            <div class="card cyan" style="display:flex; gap:14px; align-items:flex-start;">
+              <span class="pin" style="width:36px; height:36px; font-size:18px;">1</span>
+              <div>
+                <div class="card-title">ضبط <span class="ltr">Chest PA</span> قياسي</div>
+                <p>افتح السيناريو الأول وحقق <span class="ltr">EI</span> بين <span class="ltr">200–400</span> مع أقل جرعة <span class="ltr">DAP</span> ممكنة. ما هو <span class="ltr">SID</span> و <span class="ltr">kVp</span> المناسبان؟</p>
+              </div>
+            </div>
+            <div class="card amber" style="display:flex; gap:14px; align-items:flex-start;">
+              <span class="pin amber" style="width:36px; height:36px; font-size:18px;">2</span>
+              <div>
+                <div class="card-title">مقارنة <span class="ltr">Grid Off</span> ضد <span class="ltr">8:1</span> على <span class="ltr">A / B</span></div>
+                <p>التقط صورتين للصدر أو الجمجمة بنفس <span class="ltr">kVp</span> و <span class="ltr">mAs</span>: بدون شبكة ثم بشبكة <span class="ltr">8:1</span>. قارن التباين و<span class="ltr">ΔEI</span>، ثم عوّض <span class="ltr">mAs</span>!</p>
+              </div>
+            </div>
+            <div class="card emerald" style="display:flex; gap:14px; align-items:flex-start;">
+              <span class="pin emerald" style="width:36px; height:36px; font-size:18px;">3</span>
+              <div>
+                <div class="card-title">تحدي <span class="ltr">ALARA</span> وتقليل <span class="ltr">DAP</span></div>
+                <p>افتح السيناريو الخامس، قلّص الـ <span class="ltr">Collimator</span>، خفّض <span class="ltr">OID</span>، فعّل البؤرة الصغيرة <span class="ltr">0.6 mm</span>، وجرّب تحقيق <span class="ltr">100%</span>.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col" style="flex: 1; align-items: center; text-align: center; gap: 16px;">
+            <div class="qr-box" style="padding: 16px;">
+              <img src="./assets/qr-app.svg" alt="QR Code لفتح غرفة الأشعة الافتراضية" style="width: 210px; height: 210px;" />
+            </div>
+            <a class="url-pill" href="../" target="_blank" rel="noopener">
+              <span class="ltr">virtual-xray-room.onrender.com</span>
+            </a>
+            <p style="font-size:15px; color:#cbd5e1; max-width:320px; line-height:1.55;">
+              امسح الرمز بكاميرا موبايلك لفتح غرفة الأشعة الافتراضية فوراً والتدرب بأمان بدون أي إشعاع.
+            </p>
+            <div class="chips-row" style="justify-content:center;">
+              <span class="chip">بالتوفيق في المعمل!</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>مبني للاستخدام التعليمي في تخصص الأشعة والأجهزة الطبية</span>
+          <span>يمكن طباعة هذه الشرائح كملف <span class="ltr">PDF</span> من زر الطباعة بالأسفل</span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="progress-bar"></div>
+
+  <aside id="notes-drawer" role="region" aria-label="ملاحظات المحاضر">
+    <strong>💡 ملاحظة للمحاضر (هذه الشريحة)</strong>
+    <p id="notes-text"></p>
+  </aside>
+
+  <nav id="toolbar" aria-label="التحكم في العرض">
+    <div class="tb-group">
+      <button class="tb-btn primary" id="btn-prev" title="الشريحة السابقة (→)">▶ السابقة</button>
+      <span id="counter" class="ltr">1 / 12</span>
+      <button class="tb-btn primary" id="btn-next" title="الشريحة التالية (← أو Space)">التالية ◀</button>
+    </div>
+    <div class="tb-group">
+      <button class="tb-btn" id="btn-overview" title="شبكة الشرائح (G)">⊞ كل الشرائح</button>
+      <button class="tb-btn" id="btn-notes" title="ملاحظات المحاضر (N)">💡 ملاحظات</button>
+      <button class="tb-btn" id="btn-fullscreen" title="ملء الشاشة (F)">⛶ ملء الشاشة</button>
+      <button class="tb-btn" id="btn-print" title="حفظ كملف PDF / طباعة">🖨 طباعة / PDF</button>
+      <a class="tb-btn" href="../" target="_blank" rel="noopener">☢ افتح المحاكي</a>
+    </div>
+  </nav>
+
+  <div id="overview" role="dialog" aria-modal="true" aria-label="كل الشرائح">
+    <div class="ov-head">
+      <h2 style="font-size:26px;">كل الشرائح (12 شريحة)</h2>
+      <button class="tb-btn" id="btn-close-overview">✕ إغلاق</button>
+    </div>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const stage = document.getElementById('deck-stage');
+    const viewport = document.getElementById('viewport');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progress-bar');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnOverview = document.getElementById('btn-overview');
+    const btnCloseOverview = document.getElementById('btn-close-overview');
+    const overview = document.getElementById('overview');
+    const ovGrid = document.getElementById('ov-grid');
+    const btnNotes = document.getElementById('btn-notes');
+    const notesDrawer = document.getElementById('notes-drawer');
+    const notesText = document.getElementById('notes-text');
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    const btnPrint = document.getElementById('btn-print');
+
+    let index = 0;
+
+    function fitStage() {
+      const vw = Math.max(300, viewport.clientWidth - 24);
+      const vh = Math.max(200, viewport.clientHeight - 24);
+      const scale = Math.min(vw / 1280, vh / 720, 1.35);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    function renderOverview() {
+      ovGrid.innerHTML = '';
+      slides.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.className = 'ov-card' + (i === index ? ' current' : '');
+        const num = String(i + 1).padStart(2, '0');
+        b.innerHTML = `<span>شريحة ${num}</span><div>${s.dataset.title || ''}</div>`;
+        b.addEventListener('click', () => { goTo(i); overview.classList.remove('open'); });
+        ovGrid.appendChild(b);
+      });
+    }
+
+    function goTo(i) {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === index));
+      counter.textContent = `${index + 1} / ${slides.length}`;
+      progressBar.style.width = `${((index + 1) / slides.length) * 100}%`;
+      btnPrev.disabled = index === 0;
+      btnNext.disabled = index === slides.length - 1;
+      notesText.textContent = slides[index].dataset.notes || 'لا توجد ملاحظات لهذه الشريحة.';
+      if (overview.classList.contains('open')) renderOverview();
+      try { history.replaceState(null, '', `#${index + 1}`); } catch {}
+    }
+
+    function next() { goTo(index + 1); }
+    function prev() { goTo(index - 1); }
+
+    btnPrev.addEventListener('click', prev);
+    btnNext.addEventListener('click', next);
+    btnNotes.addEventListener('click', () => notesDrawer.classList.toggle('open'));
+    btnOverview.addEventListener('click', () => { renderOverview(); overview.classList.add('open'); });
+    btnCloseOverview.addEventListener('click', () => overview.classList.remove('open'));
+    btnPrint.addEventListener('click', () => window.print());
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (overview.classList.contains('open')) {
+        if (e.key === 'Escape') overview.classList.remove('open');
+        return;
+      }
+      if (e.key === 'ArrowLeft' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+      else if (e.key === 'ArrowRight' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') { goTo(0); }
+      else if (e.key === 'End') { goTo(slides.length - 1); }
+      else if (e.key === 'g' || e.key === 'G') { renderOverview(); overview.classList.toggle('open'); }
+      else if (e.key === 'n' || e.key === 'N') { notesDrawer.classList.toggle('open'); }
+      else if (e.key === 'f' || e.key === 'F') { btnFullscreen.click(); }
+      else if (e.key === 'Escape') { notesDrawer.classList.remove('open'); }
+    });
+
+    // Touch swipe (RTL-friendly: swipe right -> next, swipe left -> prev)
+    let touchX = null;
+    viewport.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0]?.clientX ?? null; }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+      if (touchX === null) return;
+      const dx = (e.changedTouches[0]?.clientX ?? touchX) - touchX;
+      touchX = null;
+      if (Math.abs(dx) < 55) return;
+      if (dx > 0) next(); else prev();
+    }, { passive: true });
+
+    window.addEventListener('resize', fitStage);
+    window.addEventListener('hashchange', () => {
+      const n = parseInt(location.hash.replace('#', ''), 10);
+      if (!Number.isNaN(n)) goTo(n - 1);
+    });
+    const hashNum = parseInt(location.hash.replace('#', ''), 10);
+    goTo(!Number.isNaN(hashNum) ? hashNum - 1 : 0);
+    fitStage();
+  </script>
+</body>
+</html>
