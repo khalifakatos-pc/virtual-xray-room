@@ -2,6 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    if (
+      (location.protocol === 'http:' || location.protocol === 'https:') &&
+      !location.pathname.endsWith('/') &&
+      !location.pathname.endsWith('.html')
+    ) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>شرح غرفة الأشعة الافتراضية — عرض تعليمي للطلبة</title>
   <style>

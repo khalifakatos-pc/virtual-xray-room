@@ -1,4 +1,4 @@
-const CACHE_NAME = 'virtual-xray-room-v1';
+const CACHE_NAME = 'virtual-xray-room-v2';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -33,6 +33,13 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    const isSlidesRoute = url.pathname.includes('/slides');
+    if (isSlidesRoute) {
+      event.respondWith(
+        fetch(request).catch(() => caches.match(request).then((cached) => cached || Response.error()))
+      );
+      return;
+    }
     event.respondWith(
       fetch(request)
         .then((response) => {
