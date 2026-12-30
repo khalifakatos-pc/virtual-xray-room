@@ -1,0 +1,107 @@
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-clinical-bg: #0b1120;
+  --color-clinical-surface: #0f172a;
+  --color-clinical-panel: #111c33;
+  --color-clinical-border: #1e293b;
+  --color-clinical-accent: #22d3ee;
+  --color-clinical-optimal: #10b981;
+  --color-clinical-warn: #f59e0b;
+  --color-clinical-danger: #f43f5e;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    height: 100%;
+    background-color: var(--color-clinical-bg);
+    color: #e2e8f0;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  /* Prevent accidental horizontal overflow from mixed RTL/LTR labels on 360px screens */
+  * {
+    box-sizing: border-box;
+  }
+}
+
+.ltr-unit {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle clinical scrollbars */
+.clinical-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #0b1120;
+}
+
+.clinical-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.clinical-scroll::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+.clinical-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+
+/* Projector mode boosts contrast and base legibility for lecture halls */
+.projector-mode {
+  font-size: 112.5%;
+  --color-clinical-bg: #060a14;
+  --color-clinical-surface: #0a1224;
+  --color-clinical-border: #475569;
+  --color-clinical-accent: #38bdf8;
+}
+
+.projector-mode button,
+.projector-mode input,
+.projector-mode select {
+  outline-offset: 1px;
+}
+
+/* Accessible range sliders styled for touch and desktop */
+input[type="range"].clinical-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #1e293b;
+  accent-color: #22d3ee;
+  touch-action: pan-y;
+}
+
+input[type="range"].clinical-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #22d3ee;
+  border: 2px solid #0b1120;
+  cursor: pointer;
+}
+
+input[type="range"].clinical-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #22d3ee;
+  border: 2px solid #0b1120;
+  cursor: pointer;
+}
