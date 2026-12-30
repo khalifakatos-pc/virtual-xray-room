@@ -1,14 +1,26 @@
 export type Vec3 = [number, number, number];
 
 export type StationId = 'table' | 'bucky';
-export type ExamId = 'chest' | 'hand' | 'knee' | 'skull' | 'stepWedge';
+export type ExamId =
+  | 'chest'
+  | 'hand'
+  | 'knee'
+  | 'skull'
+  | 'stepWedge'
+  | 'shoulder'
+  | 'elbow'
+  | 'ankle'
+  | 'pelvis'
+  | 'abdomen'
+  | 'cSpine'
+  | 'lSpine';
 export type ProjectionId = 'PA' | 'AP' | 'LAT';
 export type GridOption = 'off' | '8:1' | '12:1';
 export type FocalSpotId = 'small' | 'large';
 export type DisplayMode = 'fixed' | 'dr-auto';
 export type BlurScaleMode = 'educational' | 'physical';
 export type Language = 'ar' | 'en';
-export type LabMode = 'room' | 'tube' | 'physics' | 'scenarios';
+export type LabMode = 'room' | 'tube' | 'physics' | 'scenarios' | 'dicom';
 export type DragMode = 'orbit' | 'tube';
 export type CameraPreset = 'room' | 'beamEye' | 'console' | 'side';
 
@@ -125,4 +137,30 @@ export interface ScenarioEvaluation {
   score: number;
   passed: boolean;
   criteria: ScenarioCriterionResult[];
+}
+
+export type EvaluationStatus = 'pass' | 'needsWork' | 'na' | 'unchecked';
+
+export type EvaluationPointId =
+  | 'identification'
+  | 'projection'
+  | 'exposure'
+  | 'contrast'
+  | 'collimation'
+  | 'centering'
+  | 'sharpness'
+  | 'artifacts'
+  | 'anatomy'
+  | 'alara';
+
+export interface PositioningGuide {
+  exam: ExamId;
+  projection: ProjectionId;
+  recommended: Partial<MachineParams>;
+  respirationKey: string;
+  positionKey: string;
+  crKey: string;
+  collimationKey: string;
+  criteriaKeys: string[];
+  commonErrorsKeys: string[];
 }

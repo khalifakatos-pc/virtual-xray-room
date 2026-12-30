@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
 import {
   AlertTriangle,
+  ClipboardCheck,
   Columns2,
   Contrast,
   RotateCcw,
@@ -12,6 +13,7 @@ import {
 import { getDictionary } from '../i18n';
 import { useLabStore } from '../store/useLabStore';
 import type { CaptureSlot, DoseMetrics, MachineParams } from '../types/lab';
+import { ImageEvaluationPanel } from './ImageEvaluationPanel';
 
 export interface LiveRadiographPreview {
   width: number;
@@ -319,6 +321,7 @@ export function RadiographViewer({
   const [compareMode, setCompareMode] = useState(false);
   const [showClipping, setShowClipping] = useState(false);
   const [showMarkers, setShowMarkers] = useState(true);
+  const [showEval, setShowEval] = useState(false);
   const [previewWindow, setPreviewWindow] = useState({ width: 1, level: 0.5, inverted: false });
 
   const activeSlot =
@@ -457,20 +460,36 @@ export function RadiographViewer({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleToggleCompare}
-          disabled={!canCompare && !compareMode}
-          aria-pressed={compareMode}
-          className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-            compareMode
-              ? 'border-cyan-400/80 bg-cyan-500/20 text-cyan-100'
-              : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-400/50'
-          }`}
-        >
-          <Columns2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{compareMode ? dict.viewer.exitCompare : dict.viewer.compareAB}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowEval((v) => !v)}
+            aria-pressed={showEval}
+            className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition cursor-pointer ${
+              showEval
+                ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-100'
+                : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-emerald-400/50'
+            }`}
+          >
+            <ClipboardCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{dict.dicom.evalTab}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleCompare}
+            disabled={!canCompare && !compareMode}
+            aria-pressed={compareMode}
+            className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+              compareMode
+                ? 'border-cyan-400/80 bg-cyan-500/20 text-cyan-100'
+                : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-400/50'
+            }`}
+          >
+            <Columns2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{compareMode ? dict.viewer.exitCompare : dict.viewer.compareAB}</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Viewer Canvas or A/B Compare */}
@@ -776,6 +795,28 @@ export function RadiographViewer({
           </div>
         )}
       </div>
+
+      {/* Interactive 10-Point Image Evaluation Checklist */}
+      {showEval && displayImage && (
+        <div className="pt-1">
+          <ImageEvaluationPanel
+            simParams={displayImage.params}
+            simMetrics={displayImage.metrics}
+            contextLabel={
+              displayImage.isPreview
+                ? `${dict.exams[displayImage.params.exam].shortName} ${displayImage.params.projection} (Live)`
+                : displayImage.label ?? `${dict.exams[displayImage.params.exam].shortName} ${displayImage.params.projection}`
+            }
+            storageKey={
+              displayImage.isPreview
+                ? 'sim:preview'
+                : activeSlot
+                  ? `sim:${activeSlot.id}`
+                  : 'sim:preview'
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }

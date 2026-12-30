@@ -108,12 +108,27 @@ describe('Priority-Subtracted CSG Raycast (raycastEngine.ts)', () => {
 });
 
 describe('Radiograph Rendering & Physics Response', () => {
-  it('renders all 5 exams cleanly in [0, 1] with meaningful interior contrast on CPU backend', () => {
-    const exams: ExamId[] = ['chest', 'hand', 'knee', 'skull', 'stepWedge'];
+  it('renders all 12 exams cleanly in [0, 1] with meaningful interior contrast and optimal default EI on CPU backend', () => {
+    const exams: ExamId[] = [
+      'chest',
+      'hand',
+      'knee',
+      'skull',
+      'stepWedge',
+      'shoulder',
+      'elbow',
+      'ankle',
+      'pelvis',
+      'abdomen',
+      'cSpine',
+      'lSpine',
+    ];
     for (const exam of exams) {
       const params: MachineParams = { ...DEFAULT_MACHINE_PARAMS, ...EXAM_DEFAULTS[exam], exam };
-      const res = renderRadiographCPU(params, { resolution: 64, seed: 7 });
+      const res = renderRadiographCPU(params, { resolution: 48, seed: 7 });
       expect(res.backend).toBe('cpu');
+      expect(res.metrics.ei, `${exam} default EI`).toBeGreaterThanOrEqual(220);
+      expect(res.metrics.ei, `${exam} default EI`).toBeLessThanOrEqual(380);
       let min = 1;
       let max = 0;
       let innerMin = 1;

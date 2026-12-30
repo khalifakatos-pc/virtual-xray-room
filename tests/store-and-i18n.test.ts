@@ -6,8 +6,14 @@ import {
   useLabStore,
 } from '../src/store/useLabStore';
 import { ar, en, getDictionary } from '../src/i18n';
+import { POSITIONING_GUIDES, getPositioningGuide } from '../src/physics/positioningGuides';
+import {
+  EVALUATION_POINT_IDS,
+  computeEvaluationScore,
+  getAutoHintsForSimulation,
+} from '../src/physics/imageEvaluation';
 import { shouldRegisterServiceWorker } from '../src/utils/registerSW';
-import type { CaptureSlot, DoseMetrics, MachineParams } from '../src/types/lab';
+import type { CaptureSlot, DoseMetrics, EvaluationStatus, ExamId, MachineParams } from '../src/types/lab';
 
 function collectLeafKeyPaths(obj: unknown, prefix = ''): string[] {
   if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) {
@@ -270,9 +276,10 @@ describe('bilingual i18n parity', () => {
     expect(getDictionary('en')).toBe(en);
   });
 
-  it('covers all 10 tube parts, 5 exams, 3 projections, and 5 scenarios', () => {
+  it('covers all 10 tube parts, 12 exams, 3 projections, 5 modes, and 5 scenarios', () => {
     expect(Object.keys(ar.tube.parts)).toHaveLength(10);
-    expect(Object.keys(ar.exams)).toHaveLength(5);
+    expect(Object.keys(ar.exams)).toHaveLength(12);
+    expect(Object.keys(ar.modes)).toEqual(['room', 'tube', 'physics', 'scenarios', 'dicom']);
     expect(Object.keys(ar.projections)).toEqual(['PA', 'AP', 'LAT']);
     expect(Object.keys(ar.scenarios.items)).toEqual([
       'chest-pa',
@@ -281,6 +288,104 @@ describe('bilingual i18n parity', () => {
       'grid-scatter',
       'alara-sharpness',
     ]);
+  });
+
+  it('provides positioning guides for every exam × projection with valid AR/EN keys', () => {
+    const getPath = (obj: unknown, path: string): unknown =>
+      path.split('.').reduce<unknown>((acc, key) => {
+        if (acc && typeof acc === 'object' && key in (acc as Record<string, unknown>)) {
+          return (acc as Record<string, unknown>)[key];
+        }
+        return undefined;
+      }, obj);
+
+    const expectedPairs: string[] = [];
+    for (const exam of Object.keys(EXAM_PROJECTIONS) as ExamId[]) {
+      for (const proj of EXAM_PROJECTIONS[exam]) {
+        expectedPairs.push(`${exam}_${proj}`);
+        const guide = getPositioningGuide(exam, proj);
+        expect(guide.exam).toBe(exam);
+        expect(guide.projection).toBe(proj);
+        for (const key of [
+          guide.positionKey,
+          guide.crKey,
+          guide.collimationKey,
+          guide.respirationKey,
+          ...guide.criteriaKeys,
+          ...guide.commonErrorsKeys,
+        ]) {
+          expect(typeof getPath(ar, key)).toBe('string');
+          expect(typeof getPath(en, key)).toBe('string');
+        }
+      }
+    }
+    expect(POSITIONING_GUIDES).toHaveLength(expectedPairs.length);
+  });
+});
+
+describe('10-point image evaluation helpers', () => {
+  it('computes score excluding N/A points while counting unchecked against total', () => {
+    const statuses = Object.fromEntries(
+      EVALUATION_POINT_IDS.map((id) => [id, 'unchecked' as EvaluationStatus])
+    ) as Record<(typeof EVALUATION_POINT_IDS)[number], EvaluationStatus>;
+
+    statuses.identification = 'pass';
+    statuses.projection = 'pass';
+    statuses.artifacts = 'na';
+    statuses.anatomy = 'na';
+
+    const score = computeEvaluationScore(statuses);
+    expect(score).toEqual({ passed: 2, totalApplicable: 8, percent: 25 });
+  });
+
+  it('generates objective simulation auto-hints for optimal and cone-cut/cutoff cases', () => {
+    const base = useLabStore.getState().params;
+    const goodMetrics: DoseMetrics = {
+      esdMgy: 0.15,
+      dapUGym2: 20,
+      ei: 300,
+      eiStatus: 'optimal',
+      magnification: 1.03,
+      unsharpnessMm: 0.04,
+      effectiveBlurPx: 0.2,
+      ssdCm: 155,
+      sodCm: 175,
+      fieldWidthCm: 35,
+      fieldHeightCm: 40,
+      hvlMmAl: 3.4,
+      gridCutoffFactor: 1,
+      coneCutRatio: 0,
+      isGridCutoff: false,
+      isConeCut: false,
+    };
+
+    const goodHints = getAutoHintsForSimulation(base, goodMetrics);
+    expect(goodHints.exposure?.status).toBe('pass');
+    expect(goodHints.collimation?.status).toBe('pass');
+    expect(goodHints.centering?.status).toBe('pass');
+    expect(goodHints.sharpness?.status).toBe('pass');
+    expect(goodHints.artifacts?.status).toBe('pass');
+    expect(goodHints.alara?.status).toBe('pass');
+
+    const badHints = getAutoHintsForSimulation(
+      { ...base, offsetXCm: 20, angleMLDeg: 18 },
+      {
+        ...goodMetrics,
+        ei: 800,
+        eiStatus: 'over',
+        unsharpnessMm: 0.35,
+        coneCutRatio: 0.25,
+        isConeCut: true,
+        isGridCutoff: true,
+        gridCutoffFactor: 0.55,
+      }
+    );
+    expect(badHints.exposure?.status).toBe('needsWork');
+    expect(badHints.collimation?.status).toBe('needsWork');
+    expect(badHints.centering?.status).toBe('needsWork');
+    expect(badHints.sharpness?.status).toBe('needsWork');
+    expect(badHints.artifacts?.status).toBe('needsWork');
+    expect(badHints.alara?.status).toBe('needsWork');
   });
 });
 

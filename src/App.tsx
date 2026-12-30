@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConsolePanel } from './components/ConsolePanel';
+import { DicomViewer } from './components/DicomViewer';
 import { InfoModal } from './components/InfoModal';
 import { MobileSheet, type MobileSheetTab } from './components/MobileSheet';
 import { PhysicsLab } from './components/PhysicsLab';
@@ -392,6 +393,13 @@ export function App() {
             <div className="mx-auto max-w-7xl">
               <PhysicsLab />
             </div>
+          </div>
+        )}
+
+        {/* REAL PATIENT / DICOM VIEWER (Desktop & Mobile) */}
+        {mode === 'dicom' && (
+          <div className="clinical-scroll flex-1 min-h-0 h-full w-full overflow-y-auto overflow-x-hidden">
+            <DicomViewer />
           </div>
         )}
 

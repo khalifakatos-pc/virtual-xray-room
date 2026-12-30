@@ -64,6 +64,76 @@ const EXAM_REF: Record<ExamId, ExamDosimetryRef> = {
     refGrid: 'off',
     refOidCm: 3,
   },
+  shoulder: {
+    thicknessCm: 14,
+    detectorSizeCm: [26, 26],
+    refKvp: 70,
+    refMas: 12,
+    refSidCm: 115,
+    refFilterMm: 1.5,
+    refGrid: '8:1',
+    refOidCm: 6,
+  },
+  elbow: {
+    thicknessCm: 7,
+    detectorSizeCm: [22, 26],
+    refKvp: 56,
+    refMas: 4,
+    refSidCm: 100,
+    refFilterMm: 1.0,
+    refGrid: 'off',
+    refOidCm: 3,
+  },
+  ankle: {
+    thicknessCm: 8,
+    detectorSizeCm: [22, 26],
+    refKvp: 58,
+    refMas: 4.5,
+    refSidCm: 100,
+    refFilterMm: 1.0,
+    refGrid: 'off',
+    refOidCm: 3,
+  },
+  pelvis: {
+    thicknessCm: 20,
+    detectorSizeCm: [43, 36],
+    refKvp: 80,
+    refMas: 28,
+    refSidCm: 100,
+    refFilterMm: 2.0,
+    refGrid: '12:1',
+    refOidCm: 8,
+  },
+  abdomen: {
+    thicknessCm: 21,
+    detectorSizeCm: [36, 43],
+    refKvp: 78,
+    refMas: 32,
+    refSidCm: 100,
+    refFilterMm: 2.0,
+    refGrid: '12:1',
+    refOidCm: 8,
+  },
+  cSpine: {
+    thicknessCm: 12,
+    detectorSizeCm: [22, 26],
+    refKvp: 74,
+    refMas: 12,
+    refSidCm: 150,
+    refFilterMm: 1.5,
+    refGrid: '8:1',
+    refOidCm: 10,
+  },
+  lSpine: {
+    thicknessCm: 22,
+    detectorSizeCm: [26, 42],
+    refKvp: 84,
+    refMas: 40,
+    refSidCm: 100,
+    refFilterMm: 2.0,
+    refGrid: '12:1',
+    refOidCm: 8,
+  },
 };
 
 export function getGridBuckyFactor(grid: GridOption): number {
@@ -129,33 +199,86 @@ function computeRepresentativeSignal(
 
   for (let i = 0; i < bands.length; i++) {
     const b = bands[i];
-    const mu =
-      exam === 'chest'
-        ? getLinearAttenuation('lung', b.energyKeV) * 0.78 +
+    let mu: number;
+    let effThickCm: number;
+    switch (exam) {
+      case 'chest':
+        mu =
+          getLinearAttenuation('lung', b.energyKeV) * 0.78 +
           getLinearAttenuation('softTissue', b.energyKeV) * 0.19 +
-          getLinearAttenuation('bone', b.energyKeV) * 0.03
-        : exam === 'skull'
-          ? getLinearAttenuation('softTissue', b.energyKeV) * 0.92 +
-            getLinearAttenuation('bone', b.energyKeV) * 0.08
-          : exam === 'knee'
-            ? getLinearAttenuation('softTissue', b.energyKeV) * 0.88 +
-              getLinearAttenuation('bone', b.energyKeV) * 0.12
-            : exam === 'hand'
-              ? getLinearAttenuation('softTissue', b.energyKeV) * 0.9 +
-                getLinearAttenuation('bone', b.energyKeV) * 0.1
-              : getLinearAttenuation('aluminum', b.energyKeV) * 0.25 +
-                getLinearAttenuation('softTissue', b.energyKeV) * 0.75;
-
-    const effThickCm =
-      exam === 'chest'
-        ? 18
-        : exam === 'skull'
-          ? 7.2
-          : exam === 'knee'
-            ? 5.5
-            : exam === 'hand'
-              ? 1.8
-              : 1.6;
+          getLinearAttenuation('bone', b.energyKeV) * 0.03;
+        effThickCm = 18;
+        break;
+      case 'skull':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.92 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.08;
+        effThickCm = 7.2;
+        break;
+      case 'knee':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.88 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.12;
+        effThickCm = 5.5;
+        break;
+      case 'hand':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.9 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.1;
+        effThickCm = 1.8;
+        break;
+      case 'shoulder':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.84 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.1 +
+          getLinearAttenuation('lung', b.energyKeV) * 0.06;
+        effThickCm = 6.2;
+        break;
+      case 'elbow':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.86 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.14;
+        effThickCm = 3.2;
+        break;
+      case 'ankle':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.84 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.16;
+        effThickCm = 3.6;
+        break;
+      case 'pelvis':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.88 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.12;
+        effThickCm = 7.2;
+        break;
+      case 'abdomen':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.91 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.06 +
+          getLinearAttenuation('adipose', b.energyKeV) * 0.03;
+        effThickCm = 8.6;
+        break;
+      case 'cSpine':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.86 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.11 +
+          getLinearAttenuation('air', b.energyKeV) * 0.03;
+        effThickCm = 5.6;
+        break;
+      case 'lSpine':
+        mu =
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.88 +
+          getLinearAttenuation('bone', b.energyKeV) * 0.12;
+        effThickCm = 10.6;
+        break;
+      case 'stepWedge':
+        mu =
+          getLinearAttenuation('aluminum', b.energyKeV) * 0.25 +
+          getLinearAttenuation('softTissue', b.energyKeV) * 0.75;
+        effThickCm = 1.6;
+        break;
+    }
 
     sum += b.fluence * b.energyKeV * detectorEfficiency(b.energyKeV) * Math.exp(-mu * effThickCm);
   }

@@ -1471,22 +1471,63 @@ export class RoomSceneController {
 
     if (station === 'bucky') {
       const zStand = buckyFrame.detectorCenter[2] + 0.145 + oidM;
-      if (exam === 'skull') {
-        // Seated on clinical stool at the upright Bucky so head centers at Y = 1.32 m
+      if (exam === 'skull' || exam === 'cSpine') {
+        // Seated on clinical stool at the upright Bucky so head/neck align near Y = 1.32 m
         this.stoolGroup.visible = true;
         this.stoolGroup.position.set(0, 0, zStand + 0.04);
-        m.root.position.set(0, -0.28, zStand + 0.04);
+        m.root.position.set(0, exam === 'cSpine' ? -0.24 : -0.28, zStand + 0.04);
         m.bodyGroup.rotation.y =
-          projection === 'PA' ? Math.PI : projection === 'LAT' ? Math.PI / 2 : 0;
+          projection === 'PA' ? Math.PI : projection === 'LAT' ? -Math.PI / 2 : 0;
         // Seated legs
         m.leftLegPivot.rotation.x = -Math.PI / 2;
         m.rightLegPivot.rotation.x = -Math.PI / 2;
         m.leftShinPivot.rotation.x = Math.PI / 2;
         m.rightShinPivot.rotation.x = Math.PI / 2;
-        m.leftArmPivot.rotation.set(-0.45, 0, -0.1);
-        m.rightArmPivot.rotation.set(-0.45, 0, 0.1);
-        m.leftForearmPivot.rotation.x = -0.8;
-        m.rightForearmPivot.rotation.x = -0.8;
+        if (exam === 'cSpine') {
+          // Relaxed shoulders dropped slightly to clear C7 on lateral views
+          m.leftArmPivot.rotation.set(0.06, 0, -0.14);
+          m.rightArmPivot.rotation.set(0.06, 0, 0.14);
+          if (projection === 'AP') {
+            m.headGroup.rotation.x = -0.14;
+          }
+        } else {
+          m.leftArmPivot.rotation.set(-0.45, 0, -0.1);
+          m.rightArmPivot.rotation.set(-0.45, 0, 0.1);
+          m.leftForearmPivot.rotation.x = -0.8;
+          m.rightForearmPivot.rotation.x = -0.8;
+        }
+        return;
+      }
+
+      if (exam === 'shoulder') {
+        // Standing with back to Bucky, shifted left so right shoulder centers at X = 0
+        m.root.position.set(-0.2, -0.02, zStand);
+        m.bodyGroup.rotation.y = 0;
+        m.rightArmPivot.rotation.set(0, -0.18, 0.14);
+        m.leftArmPivot.rotation.set(0, 0, -0.14);
+        return;
+      }
+
+      if (exam === 'pelvis' || exam === 'abdomen' || exam === 'lSpine') {
+        m.root.position.set(0, exam === 'pelvis' ? 0.34 : 0.24, zStand);
+        m.bodyGroup.rotation.y = projection === 'LAT' ? -Math.PI / 2 : 0;
+        m.leftArmPivot.rotation.set(projection === 'LAT' ? -0.9 : 0, 0, -0.22);
+        m.rightArmPivot.rotation.set(projection === 'LAT' ? -0.9 : 0, 0, 0.22);
+        return;
+      }
+
+      if (exam === 'elbow') {
+        // Standing close beside Bucky with right arm positioned toward receptor center
+        m.root.position.set(-0.215, 0.08, zStand + 0.12);
+        m.bodyGroup.rotation.y = 0;
+        m.rightArmPivot.rotation.set(-0.4, 0, 0.25);
+        m.rightForearmPivot.rotation.set(projection === 'LAT' ? -1.45 : -0.15, 0, 0);
+        return;
+      }
+
+      if (exam === 'ankle') {
+        m.root.position.set(-0.095, 0.08, zStand + 0.1);
+        m.bodyGroup.rotation.y = projection === 'LAT' ? -Math.PI / 2 : 0;
         return;
       }
 
@@ -1515,21 +1556,33 @@ export class RoomSceneController {
     // === TABLE STATION ===
     const baseY = ROOM_DIMS.tableTopY + oidM;
 
-    if (exam === 'hand') {
-      // Seated beside front (+Z) edge of table with right forearm & hand centered on detector
+    if (exam === 'hand' || exam === 'elbow') {
+      // Seated beside front (+Z) edge of table; right shoulder aligns at X=0
+      const stoolZ =
+        exam === 'elbow' ? tableFrame.detectorCenter[2] + 0.42 : tableFrame.detectorCenter[2] + 0.54;
       this.stoolGroup.visible = true;
-      this.stoolGroup.position.set(0.215, 0, tableFrame.detectorCenter[2] + 0.54);
-      m.root.position.set(0.215, -0.34, tableFrame.detectorCenter[2] + 0.54);
+      this.stoolGroup.position.set(0.215, 0, stoolZ);
+      m.root.position.set(0.215, -0.34, stoolZ);
       m.bodyGroup.rotation.order = 'YXZ';
       m.bodyGroup.rotation.y = Math.PI; // Facing table (-Z); right shoulder lands at X=0
-      m.bodyGroup.rotation.x = 0.2;
+      m.bodyGroup.rotation.x = exam === 'elbow' ? 0.24 : 0.2;
       m.leftLegPivot.rotation.x = -Math.PI / 2;
       m.rightLegPivot.rotation.x = -Math.PI / 2;
       m.leftShinPivot.rotation.x = Math.PI / 2;
       m.rightShinPivot.rotation.x = Math.PI / 2;
-      // Right arm extended forward (local +Z -> world -Z) resting palm flat on tabletop crosshair
-      m.rightArmPivot.rotation.set(-1.32, 0, 0);
-      m.rightForearmPivot.rotation.set(-0.28, 0, 0);
+      if (exam === 'elbow' && projection === 'LAT') {
+        // Right elbow flexed 90 deg resting on tabletop center
+        m.rightArmPivot.rotation.set(-1.32, 0, 0);
+        m.rightForearmPivot.rotation.set(-1.36, 0, -0.2);
+      } else if (exam === 'elbow') {
+        // Right elbow extended straight across tabletop crosshair
+        m.rightArmPivot.rotation.set(-1.38, 0, 0);
+        m.rightForearmPivot.rotation.set(-0.22, 0, 0);
+      } else {
+        // Hand PA: right arm extended forward resting palm flat on tabletop crosshair
+        m.rightArmPivot.rotation.set(-1.32, 0, 0);
+        m.rightForearmPivot.rotation.set(-0.28, 0, 0);
+      }
       m.leftArmPivot.rotation.set(-0.35, 0, -0.15);
       m.leftForearmPivot.rotation.x = -0.9;
       return;
@@ -1588,6 +1641,67 @@ export class RoomSceneController {
       } else if (projection === 'PA') {
         setLyingBasis('prone');
         m.root.position.y = baseY + 0.13;
+      }
+    } else if (exam === 'shoulder') {
+      // Right shoulder (local x=+0.215 -> world +Z, y=1.35) centered at (0, _, tableCenterZ)
+      m.root.position.x = -1.35;
+      m.root.position.z = tableFrame.detectorCenter[2] - 0.215;
+      m.rightArmPivot.rotation.z = 0.16;
+      m.leftArmPivot.rotation.z = -0.2;
+    } else if (exam === 'ankle') {
+      // Ankle/foot (local y ~ 0.05) centered at X = 0
+      m.root.position.x = -0.05;
+      if (projection === 'LAT') {
+        setLyingBasis('side');
+        m.root.position.y = baseY + 0.165;
+        m.root.position.z = tableFrame.detectorCenter[2] - 0.05;
+        m.rightLegPivot.rotation.x = -0.18;
+        m.rightShinPivot.rotation.x = 0.25;
+      } else {
+        m.leftLegPivot.rotation.z = -0.06;
+        m.rightLegPivot.rotation.z = 0.06;
+      }
+    } else if (exam === 'pelvis') {
+      // Pelvis (local y ~ 0.89) centered at X = 0
+      m.root.position.x = -0.89;
+      m.leftArmPivot.rotation.z = -0.26;
+      m.rightArmPivot.rotation.z = 0.26;
+      m.leftLegPivot.rotation.z = -0.06;
+      m.rightLegPivot.rotation.z = 0.06;
+    } else if (exam === 'abdomen') {
+      // Mid-abdomen (local y ~ 1.01) centered at X = 0
+      m.root.position.x = -1.01;
+      m.leftArmPivot.rotation.z = -0.28;
+      m.rightArmPivot.rotation.z = 0.28;
+    } else if (exam === 'cSpine') {
+      // Neck/C-spine (local y ~ 1.46) centered at X = 0
+      m.root.position.x = -1.46;
+      if (projection === 'LAT') {
+        m.headGroup.rotation.y = Math.PI / 2;
+      } else {
+        m.headGroup.rotation.x = -0.12;
+      }
+    } else if (exam === 'lSpine') {
+      // Lumbar spine (local y ~ 1.00) centered at X = 0
+      m.root.position.x = -1.0;
+      if (projection === 'LAT') {
+        setLyingBasis('side');
+        m.root.position.y = baseY + 0.165;
+        m.root.position.z = tableFrame.detectorCenter[2] - 0.04;
+        m.leftLegPivot.rotation.x = -0.48;
+        m.rightLegPivot.rotation.x = -0.48;
+        m.leftShinPivot.rotation.x = 0.78;
+        m.rightShinPivot.rotation.x = 0.78;
+        m.leftArmPivot.rotation.x = -0.85;
+        m.rightArmPivot.rotation.x = -0.85;
+      } else {
+        // Supine AP with knees gently flexed to flatten lumbar lordosis
+        m.leftLegPivot.rotation.x = -0.45;
+        m.rightLegPivot.rotation.x = -0.45;
+        m.leftShinPivot.rotation.x = 0.9;
+        m.rightShinPivot.rotation.x = 0.9;
+        m.leftArmPivot.rotation.z = -0.26;
+        m.rightArmPivot.rotation.z = 0.26;
       }
     }
   }

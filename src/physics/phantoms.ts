@@ -977,6 +977,1456 @@ function buildStepWedgePhantom(implantEnabled: boolean): PhantomDefinition {
   };
 }
 
+function buildShoulderPhantom(implantEnabled: boolean): PhantomDefinition {
+  const z = 7.0;
+  const prims: PhantomPrimitive[] = [];
+
+  // Smooth upper-thorax + deltoid soft-tissue envelope (right shoulder centered, medial = -x, lateral = +x)
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'softTissue',
+    priority: 1,
+    center: [-5.5, -1.5, z],
+    halfExtents: [11.5, 11.8, 7.6],
+    tag: 'soft',
+  });
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'softTissue',
+    priority: 1,
+    center: [3.2, -0.5, z],
+    halfExtents: [6.0, 7.2, 5.4],
+    tag: 'soft',
+  });
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'softTissue',
+    priority: 1,
+    center: [3.6, -7.8, z],
+    halfExtents: [3.9, 6.2, 3.8],
+    tag: 'soft',
+  });
+
+  // Medial upper lung apex hint
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'lung',
+    priority: 3,
+    center: [-8.6, -1.6, z],
+    halfExtents: [4.8, 7.6, 5.2],
+    tag: 'lung',
+  });
+
+  // Upper 4 posterior rib arcs medially
+  for (let i = 0; i < 4; i++) {
+    const ry = 3.2 - i * 2.5;
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [-8.0, ry, z + 3.2],
+      halfExtents: [0.46, 5.0 + i * 0.4, 0.46],
+      rotationDeg: [0, 12, 82],
+      tag: 'bone',
+    });
+  }
+
+  // Scapular blade, spine, glenoid rim, coracoid, and acromion
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'bone',
+    priority: 5,
+    center: [-4.0, -2.8, z + 2.8],
+    halfExtents: [4.6, 6.2, 0.52],
+    rotationDeg: [0, 16, 16],
+    tag: 'bone',
+  });
+  // Glenoid fossa articular margin
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'bone',
+    priority: 5,
+    center: [0.35, 0.5, z + 0.4],
+    halfExtents: [0.85, 2.35, 1.45],
+    rotationDeg: [0, 0, -10],
+    tag: 'bone',
+  });
+  // Scapular spine & acromion arching laterally over humeral head
+  prims.push({
+    shape: 'capsule',
+    material: 'bone',
+    priority: 5,
+    center: [-1.4, 3.6, z + 2.5],
+    halfExtents: [0.72, 4.8, 0.72],
+    rotationDeg: [0, 0, -72],
+    tag: 'bone',
+  });
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'bone',
+    priority: 5,
+    center: [3.6, 4.8, z + 1.8],
+    halfExtents: [2.3, 0.92, 1.25],
+    rotationDeg: [0, 0, -8],
+    tag: 'bone',
+  });
+  // Coracoid process hook
+  prims.push({
+    shape: 'capsule',
+    material: 'bone',
+    priority: 5,
+    center: [0.1, 2.5, z - 2.0],
+    halfExtents: [0.58, 1.25, 0.58],
+    rotationDeg: [22, 0, -48],
+    tag: 'bone',
+  });
+
+  // Clavicle spanning horizontally to AC joint gap
+  prims.push({
+    shape: 'capsule',
+    material: 'bone',
+    priority: 5,
+    center: [-4.6, 5.9, z - 2.6],
+    halfExtents: [0.72, 6.2, 0.72],
+    rotationDeg: [0, 0, -82],
+    tag: 'bone',
+  });
+
+  // Humeral head (with crisp glenohumeral joint gap), greater tubercle, neck & shaft
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'bone',
+    priority: 5,
+    center: [3.4, 0.6, z],
+    halfExtents: [2.45, 2.5, 2.35],
+    tag: 'bone',
+  });
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'bone',
+    priority: 5,
+    center: [5.6, 1.5, z + 0.3],
+    halfExtents: [1.15, 1.35, 1.15],
+    tag: 'bone',
+  });
+  prims.push({
+    shape: 'capsule',
+    material: 'bone',
+    priority: 5,
+    center: [4.2, -5.8, z],
+    halfExtents: [1.38, 5.2, 1.38],
+    rotationDeg: [0, 0, -3],
+    tag: 'bone',
+  });
+
+  if (implantEnabled) {
+    // Proximal humerus titanium locking plate + 4 cortical screws
+    prims.push({
+      shape: 'box',
+      material: 'titanium',
+      priority: 7,
+      center: [5.9, -3.5, z + 0.2],
+      halfExtents: [0.28, 4.3, 0.65],
+      rotationDeg: [0, 0, -3],
+      tag: 'implant',
+    });
+    for (const sy of [-0.5, -2.5, -4.6, -6.5]) {
+      prims.push({
+        shape: 'capsule',
+        material: 'titanium',
+        priority: 7,
+        center: [4.1, sy, z + 0.2],
+        halfExtents: [0.2, 1.75, 0.2],
+        rotationDeg: [0, 0, 88],
+        tag: 'implant',
+      });
+    }
+  }
+
+  return {
+    exam: 'shoulder',
+    referenceThicknessCm: 14,
+    referenceMas: 12,
+    referenceKvp: 70,
+    referenceSidCm: 115,
+    detectorSizeCm: [26, 26],
+    primitives: prims,
+  };
+}
+
+function buildElbowPhantom(projection: ProjectionId, implantEnabled: boolean): PhantomDefinition {
+  const z = 3.5;
+  const prims: PhantomPrimitive[] = [];
+
+  if (projection === 'LAT') {
+    // True 90-degree flexed lateral elbow: humerus vertical (+y), forearm horizontal (+x)
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [-1.2, 4.8, z],
+      halfExtents: [3.6, 7.6, 3.0],
+      tag: 'soft',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [3.8, -1.6, z],
+      halfExtents: [7.6, 3.4, 2.8],
+      tag: 'soft',
+    });
+
+    // Distal humerus shaft & concentric trochlea/capitellum rings
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [-1.1, 6.2, z],
+      halfExtents: [1.15, 4.8, 1.15],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [-0.8, 0.3, z],
+      halfExtents: [1.55, 1.55, 2.1],
+      tag: 'bone',
+    });
+
+    // Prominent olecranon process pointing posteriorly (-x)
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [-2.6, -1.2, z],
+      halfExtents: [1.3, 1.55, 1.15],
+      tag: 'bone',
+    });
+    // Coronoid hint
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [0.5, -1.25, z],
+      halfExtents: [0.85, 0.72, 0.9],
+      tag: 'bone',
+    });
+    // Ulna shaft extending anteriorly (+x)
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [4.2, -2.5, z - 0.5],
+      halfExtents: [0.82, 5.2, 0.82],
+      rotationDeg: [0, 0, 88],
+      tag: 'bone',
+    });
+    // Radius head, neck & shaft slightly anterior/superior to ulna
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [1.45, -0.5, z + 0.6],
+      halfExtents: [0.48, 0.95, 0.92],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [5.4, -0.7, z + 0.6],
+      halfExtents: [0.78, 3.8, 0.78],
+      rotationDeg: [0, 0, 90],
+      tag: 'bone',
+    });
+
+    if (implantEnabled) {
+      prims.push({
+        shape: 'capsule',
+        material: 'titanium',
+        priority: 7,
+        center: [-1.4, -0.8, z],
+        halfExtents: [0.16, 3.2, 0.16],
+        rotationDeg: [0, 0, 62],
+        tag: 'implant',
+      });
+    }
+  } else {
+    // AP extended elbow with smooth tapered arm/forearm soft-tissue ellipsoids
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, 5.4, z],
+      halfExtents: [4.2, 7.6, 3.2],
+      tag: 'soft',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, 0.0, z],
+      halfExtents: [4.6, 3.4, 3.0],
+      tag: 'soft',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, -5.8, z],
+      halfExtents: [4.0, 7.4, 2.9],
+      tag: 'soft',
+    });
+
+    // Distal humerus shaft, epicondyles, trochlea & capitellum
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [0, 6.4, z],
+      halfExtents: [1.18, 4.9, 1.18],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [-1.9, 1.15, z],
+      halfExtents: [1.35, 1.15, 1.25],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [1.7, 1.2, z],
+      halfExtents: [1.15, 1.08, 1.15],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [-0.2, 0.55, z],
+      halfExtents: [2.25, 0.72, 1.1],
+      tag: 'bone',
+    });
+    // Radiolucent olecranon fossa depression hint
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 6,
+      center: [0, 1.85, z + 0.6],
+      halfExtents: [0.85, 0.75, 0.7],
+      tag: 'soft',
+    });
+
+    // Proximal radius (lateral +x) with clear joint space
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [1.55, -1.35, z],
+      halfExtents: [0.95, 0.45, 0.95],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [1.55, -6.4, z],
+      halfExtents: [0.76, 4.4, 0.76],
+      tag: 'bone',
+    });
+
+    // Proximal ulna (medial -x) with olecranon shadow
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [-1.15, -1.1, z + 0.6],
+      halfExtents: [1.1, 1.35, 1.1],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [-1.25, -6.5, z],
+      halfExtents: [0.82, 4.5, 0.82],
+      tag: 'bone',
+    });
+
+    if (implantEnabled) {
+      // K-wire / orthopedic lateral fixation pins
+      prims.push({
+        shape: 'capsule',
+        material: 'titanium',
+        priority: 7,
+        center: [0.95, 0.4, z + 0.2],
+        halfExtents: [0.16, 2.8, 0.16],
+        rotationDeg: [0, 0, -40],
+        tag: 'implant',
+      });
+      prims.push({
+        shape: 'capsule',
+        material: 'titanium',
+        priority: 7,
+        center: [-0.85, 0.5, z + 0.2],
+        halfExtents: [0.16, 2.7, 0.16],
+        rotationDeg: [0, 0, 38],
+        tag: 'implant',
+      });
+    }
+  }
+
+  return {
+    exam: 'elbow',
+    referenceThicknessCm: 7,
+    referenceMas: 4,
+    referenceKvp: 56,
+    referenceSidCm: 100,
+    detectorSizeCm: [22, 26],
+    primitives: prims,
+  };
+}
+
+function buildAnklePhantom(projection: ProjectionId, implantEnabled: boolean): PhantomDefinition {
+  const z = 4.0;
+  const prims: PhantomPrimitive[] = [];
+
+  if (projection === 'LAT') {
+    // Smooth leg + heel + foot L-profile
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [-0.6, 4.6, z],
+      halfExtents: [4.0, 8.2, 3.6],
+      tag: 'soft',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [1.6, -5.2, z],
+      halfExtents: [8.4, 3.4, 3.5],
+      tag: 'soft',
+    });
+
+    // Distal tibia & superimposed fibula
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [-0.5, 5.4, z],
+      halfExtents: [1.55, 5.6, 1.55],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [-0.5, -0.6, z],
+      halfExtents: [2.1, 0.85, 1.75],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [-1.1, 4.8, z + 1.5],
+      halfExtents: [0.68, 5.8, 0.68],
+      tag: 'bone',
+    });
+
+    // Talus dome + head (clear ankle & subtalar joint spaces!)
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [0.1, -2.55, z],
+      halfExtents: [2.3, 1.25, 1.75],
+      tag: 'bone',
+    });
+    // Calcaneus body projecting posteriorly (-x heel)
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [-1.8, -5.3, z],
+      halfExtents: [3.6, 1.55, 1.9],
+      rotationDeg: [0, 0, -10],
+      tag: 'bone',
+    });
+    // Midfoot navicular/cuboid & proximal metatarsals anteriorly (+x)
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [3.1, -3.4, z],
+      halfExtents: [1.15, 1.15, 1.55],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [6.4, -4.9, z],
+      halfExtents: [0.95, 2.7, 0.95],
+      rotationDeg: [0, 0, 108],
+      tag: 'bone',
+    });
+
+    if (implantEnabled) {
+      prims.push({
+        shape: 'capsule',
+        material: 'titanium',
+        priority: 7,
+        center: [-0.9, -0.3, z + 1.6],
+        halfExtents: [0.22, 2.3, 0.22],
+        rotationDeg: [0, 0, 8],
+        tag: 'implant',
+      });
+    }
+  } else {
+    // AP Ankle / Mortise view
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, 4.4, z],
+      halfExtents: [4.2, 8.2, 3.6],
+      tag: 'soft',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, -3.6, z],
+      halfExtents: [4.6, 4.4, 3.8],
+      tag: 'soft',
+    });
+
+    // Distal tibia shaft + plafond + medial malleolus (-x)
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [-0.85, 5.2, z],
+      halfExtents: [1.45, 5.5, 1.45],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [-0.6, -0.4, z],
+      halfExtents: [2.25, 0.92, 1.8],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [-2.45, -1.75, z],
+      halfExtents: [0.62, 1.15, 0.62],
+      rotationDeg: [0, 0, -10],
+      tag: 'bone',
+    });
+
+    // Distal fibula shaft + lower lateral malleolus (+x)
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [2.35, 4.6, z - 0.5],
+      halfExtents: [0.68, 5.8, 0.68],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [2.65, -2.05, z - 0.5],
+      halfExtents: [0.85, 1.45, 0.85],
+      tag: 'bone',
+    });
+
+    // Talus dome sitting inside mortise joint space
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [0.0, -2.65, z],
+      halfExtents: [1.75, 1.05, 1.8],
+      tag: 'bone',
+    });
+    // Calcaneus shadow inferiorly
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [0.1, -5.2, z - 0.6],
+      halfExtents: [2.1, 1.9, 2.2],
+      tag: 'bone',
+    });
+
+    if (implantEnabled) {
+      // Lateral fibula mini-plate + malleolar cortical screw
+      prims.push({
+        shape: 'box',
+        material: 'titanium',
+        priority: 7,
+        center: [3.2, 0.8, z - 0.4],
+        halfExtents: [0.24, 3.3, 0.55],
+        tag: 'implant',
+      });
+      prims.push({
+        shape: 'capsule',
+        material: 'titanium',
+        priority: 7,
+        center: [-2.1, -1.0, z + 0.1],
+        halfExtents: [0.2, 1.8, 0.2],
+        rotationDeg: [0, 0, -48],
+        tag: 'implant',
+      });
+    }
+  }
+
+  return {
+    exam: 'ankle',
+    referenceThicknessCm: 8,
+    referenceMas: 4.5,
+    referenceKvp: 58,
+    referenceSidCm: 100,
+    detectorSizeCm: [22, 26],
+    primitives: prims,
+  };
+}
+
+function buildPelvisPhantom(implantEnabled: boolean): PhantomDefinition {
+  const z = 10.0;
+  const prims: PhantomPrimitive[] = [];
+
+  // Pelvic torso & upper thighs soft-tissue envelope
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'softTissue',
+    priority: 1,
+    center: [0, 2.5, z],
+    halfExtents: [18.5, 13.5, 9.6],
+    tag: 'soft',
+  });
+  for (const side of [-1, 1] as const) {
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [side * 9.8, -11.2, z],
+      halfExtents: [6.8, 8.8, 6.8],
+      tag: 'soft',
+    });
+  }
+
+  // L5 vertebra & inverted triangular sacrum (midline posterior)
+  prims.push({
+    shape: 'box',
+    material: 'bone',
+    priority: 5,
+    center: [0, 12.2, z + 4.0],
+    halfExtents: [2.5, 1.35, 2.0],
+    tag: 'bone',
+  });
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'bone',
+    priority: 5,
+    center: [0, 5.4, z + 4.6],
+    halfExtents: [4.8, 5.2, 1.5],
+    tag: 'bone',
+  });
+  prims.push({
+    shape: 'box',
+    material: 'bone',
+    priority: 5,
+    center: [0, -0.5, z + 4.8],
+    halfExtents: [1.8, 1.8, 1.0],
+    tag: 'bone',
+  });
+
+  // Subtle rectal gas bubble in true pelvis
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'air',
+    priority: 6,
+    center: [0.6, 2.2, z + 1.0],
+    halfExtents: [1.9, 1.5, 1.6],
+    tag: 'airway',
+  });
+
+  for (const side of [-1, 1] as const) {
+    // Flared iliac wing (with thin cortical iliac crest arc)
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [side * 9.6, 6.2, z + 1.8],
+      halfExtents: [5.4, 6.0, 0.9],
+      rotationDeg: [0, side * -18, side * 14],
+      tag: 'bone',
+    });
+    // Superior & inferior pubic rami + ischial tuberosity framing obturator foramen
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [side * 4.4, -1.6, z - 2.6],
+      halfExtents: [0.85, 3.3, 0.85],
+      rotationDeg: [0, 0, side * 74],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [side * 4.2, -5.8, z - 1.2],
+      halfExtents: [0.88, 3.1, 0.88],
+      rotationDeg: [0, 0, side * -54],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'bone',
+      priority: 5,
+      center: [side * 7.2, -4.4, z + 1.2],
+      halfExtents: [1.05, 2.5, 1.05],
+      rotationDeg: [0, 0, side * -14],
+      tag: 'bone',
+    });
+    // Distinct radiolucent obturator foramen opening
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 6,
+      center: [side * 4.7, -3.7, z - 0.8],
+      halfExtents: [1.95, 1.45, 2.5],
+      rotationDeg: [0, 0, side * 22],
+      tag: 'soft',
+    });
+
+    // Acetabulum rim socket
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [side * 8.8, -1.5, z],
+      halfExtents: [2.85, 2.65, 2.3],
+      shellThicknessCm: 0.72,
+      tag: 'bone',
+    });
+
+    if (!(implantEnabled && side === -1)) {
+      // Native femoral head, neck, greater trochanter & proximal shaft
+      prims.push({
+        shape: 'ellipsoid',
+        material: 'bone',
+        priority: 5,
+        center: [side * 9.0, -2.0, z],
+        halfExtents: [2.35, 2.35, 2.3],
+        tag: 'bone',
+      });
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [side * 10.6, -4.1, z],
+        halfExtents: [1.25, 2.4, 1.25],
+        rotationDeg: [0, 0, side * -44],
+        tag: 'bone',
+      });
+      prims.push({
+        shape: 'ellipsoid',
+        material: 'bone',
+        priority: 5,
+        center: [side * 12.6, -4.8, z + 0.4],
+        halfExtents: [1.35, 1.75, 1.35],
+        tag: 'bone',
+      });
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [side * 11.9, -11.2, z],
+        halfExtents: [1.55, 5.4, 1.55],
+        rotationDeg: [0, 0, side * 4],
+        tag: 'bone',
+      });
+    }
+  }
+
+  if (implantEnabled) {
+    // Right total hip arthroplasty (acetabular cup + head + femoral stem in titanium)
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'titanium',
+      priority: 7,
+      center: [-8.8, -1.6, z],
+      halfExtents: [2.6, 2.5, 2.4],
+      shellThicknessCm: 0.45,
+      tag: 'implant',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'titanium',
+      priority: 7,
+      center: [-9.0, -2.0, z],
+      halfExtents: [1.9, 1.9, 1.9],
+      tag: 'implant',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'titanium',
+      priority: 7,
+      center: [-10.6, -4.0, z],
+      halfExtents: [0.68, 2.1, 0.68],
+      rotationDeg: [0, 0, 44],
+      tag: 'implant',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'titanium',
+      priority: 7,
+      center: [-11.9, -10.8, z],
+      halfExtents: [0.85, 5.6, 0.85],
+      rotationDeg: [0, 0, -4],
+      tag: 'implant',
+    });
+  }
+
+  return {
+    exam: 'pelvis',
+    referenceThicknessCm: 20,
+    referenceMas: 28,
+    referenceKvp: 80,
+    referenceSidCm: 100,
+    detectorSizeCm: [43, 36],
+    primitives: prims,
+  };
+}
+
+function buildAbdomenPhantom(implantEnabled: boolean): PhantomDefinition {
+  const z = 10.5;
+  const prims: PhantomPrimitive[] = [];
+
+  // Full abdominal torso soft-tissue envelope
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'softTissue',
+    priority: 1,
+    center: [0, 0, z],
+    halfExtents: [16.2, 20.5, 10.0],
+    tag: 'soft',
+  });
+  // Properitoneal flank fat stripes (subtle radiolucent adipose margins!)
+  for (const side of [-1, 1] as const) {
+    prims.push({
+      shape: 'capsule',
+      material: 'adipose',
+      priority: 2,
+      center: [side * 12.2, 0.5, z],
+      halfExtents: [0.95, 11.5, 3.2],
+      tag: 'soft',
+    });
+  }
+  // Bilateral renal shadows (subtle slightly denser soft-tissue ovals)
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'softTissue',
+    priority: 3,
+    center: [-5.8, 5.6, z + 2.2],
+    halfExtents: [2.4, 4.4, 2.2],
+    rotationDeg: [0, 0, -14],
+    tag: 'soft',
+  });
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'softTissue',
+    priority: 3,
+    center: [5.8, 6.8, z + 2.2],
+    halfExtents: [2.3, 4.2, 2.2],
+    rotationDeg: [0, 0, 14],
+    tag: 'soft',
+  });
+
+  // Lower thoracic ribs (10–12)
+  for (let i = 0; i < 3; i++) {
+    const ry = 17.2 - i * 2.5;
+    for (const side of [-1, 1] as const) {
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [side * (7.2 - i * 0.6), ry, z + 5.6],
+        halfExtents: [0.42, 4.4 - i * 0.5, 0.42],
+        rotationDeg: [0, 0, side * 112],
+        tag: 'bone',
+      });
+    }
+  }
+
+  // Lumbar spine L1–L5 + sacrum upper margin with disc spaces & transverse processes
+  for (let i = 0; i < 5; i++) {
+    const vy = 10.6 - i * 3.85;
+    const hw = 2.15 + i * 0.08;
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [0, vy, z + 5.0],
+      halfExtents: [hw, 1.32, 1.85],
+      tag: 'bone',
+    });
+    for (const side of [-1, 1] as const) {
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [side * (hw + 1.45), vy + 0.1, z + 5.6],
+        halfExtents: [0.36, 1.25, 0.36],
+        rotationDeg: [0, 0, 90],
+        tag: 'bone',
+      });
+    }
+  }
+  // Upper sacrum & iliac crests
+  prims.push({
+    shape: 'ellipsoid',
+    material: 'bone',
+    priority: 5,
+    center: [0, -13.6, z + 5.2],
+    halfExtents: [5.4, 5.2, 1.7],
+    tag: 'bone',
+  });
+  for (const side of [-1, 1] as const) {
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [side * 9.8, -12.6, z + 2.4],
+      halfExtents: [5.1, 5.6, 0.9],
+      rotationDeg: [0, side * -14, side * 16],
+      tag: 'bone',
+    });
+  }
+
+  // Stomach gas bubble (LUQ +x) & colonic/small-bowel gas pockets (dark air shadows!)
+  const gasPockets: Array<[number, number, number, number, number, number]> = [
+    [6.4, 12.2, z - 2.6, 3.1, 2.3, 2.6],
+    [8.2, 4.5, z - 3.2, 2.3, 3.2, 2.4],
+    [7.6, -2.5, z - 2.8, 2.0, 2.5, 2.1],
+    [-7.8, 1.8, z - 2.6, 2.1, 2.8, 2.3],
+    [-6.6, -4.8, z - 2.4, 2.0, 2.2, 2.0],
+    [-1.8, 2.8, z - 3.4, 1.9, 1.2, 1.6],
+    [2.6, -5.8, z - 3.0, 2.2, 1.3, 1.8],
+    [-0.4, -14.8, z - 1.5, 1.8, 1.3, 1.6],
+  ];
+  for (const [gx, gy, gz, rx, ry, rz] of gasPockets) {
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'air',
+      priority: 6,
+      center: [gx, gy, gz],
+      halfExtents: [rx, ry, rz],
+      tag: 'airway',
+    });
+  }
+
+  if (implantEnabled) {
+    // Radiopaque right renal calculus + surgical cholecystectomy clips
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'titanium',
+      priority: 7,
+      center: [-5.6, 5.2, z + 2.2],
+      halfExtents: [0.68, 0.52, 0.52],
+      tag: 'implant',
+    });
+    prims.push({
+      shape: 'capsule',
+      material: 'titanium',
+      priority: 7,
+      center: [-4.2, 11.4, z - 1.2],
+      halfExtents: [0.16, 0.55, 0.16],
+      rotationDeg: [0, 0, 34],
+      tag: 'implant',
+    });
+  }
+
+  return {
+    exam: 'abdomen',
+    referenceThicknessCm: 21,
+    referenceMas: 32,
+    referenceKvp: 78,
+    referenceSidCm: 100,
+    detectorSizeCm: [36, 43],
+    primitives: prims,
+  };
+}
+
+function buildCSpinePhantom(projection: ProjectionId, implantEnabled: boolean): PhantomDefinition {
+  const z = 6.0;
+  const prims: PhantomPrimitive[] = [];
+
+  if (projection === 'LAT') {
+    // Neck soft-tissue column + head base + shoulder silhouette
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0.4, 0.2, z],
+      halfExtents: [4.8, 9.5, 5.0],
+      tag: 'soft',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [1.6, 9.6, z],
+      halfExtents: [6.8, 3.8, 6.2],
+      tag: 'soft',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [-0.8, -10.0, z],
+      halfExtents: [7.6, 3.8, 6.5],
+      tag: 'soft',
+    });
+
+    // Anterior pharynx/trachea air column clearly in front of C1–C7 (+x)
+    prims.push({
+      shape: 'capsule',
+      material: 'air',
+      priority: 6,
+      center: [3.2, -0.4, z],
+      halfExtents: [0.85, 7.6, 0.85],
+      rotationDeg: [0, 0, 4],
+      tag: 'airway',
+    });
+
+    // Occiput + mandible angle above C1
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [-2.8, 9.2, z],
+      halfExtents: [3.4, 1.35, 3.2],
+      tag: 'bone',
+    });
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [4.2, 6.4, z],
+      halfExtents: [2.8, 1.0, 2.2],
+      rotationDeg: [0, 0, 12],
+      tag: 'bone',
+    });
+
+    // Cervical lordosis arc (C1–C7) with vertebral bodies, disc spaces & posterior spinous processes
+    for (let i = 0; i < 7; i++) {
+      const cy = 6.6 - i * 2.35;
+      const lordosisX = Math.sin((i / 6) * Math.PI) * 1.15 - 0.5;
+      const tilt = (i - 3) * -4;
+      prims.push({
+        shape: 'box',
+        material: 'bone',
+        priority: 5,
+        center: [lordosisX, cy, z],
+        halfExtents: [i === 0 ? 1.55 : 0.98, 0.72, 1.25],
+        rotationDeg: [0, 0, tilt],
+        tag: 'bone',
+      });
+      // Spinous process projecting posteriorly (-x)
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [lordosisX - 2.35, cy - 0.35, z],
+        halfExtents: [0.34, i === 6 ? 1.45 : 0.95, 0.34],
+        rotationDeg: [0, 0, 74 + tilt * 0.5],
+        tag: 'bone',
+      });
+    }
+
+    if (implantEnabled) {
+      // Anterior cervical fusion titanium plate + 4 screws (C4–C6)
+      prims.push({
+        shape: 'box',
+        material: 'titanium',
+        priority: 7,
+        center: [1.55, -1.6, z],
+        halfExtents: [0.22, 3.0, 0.65],
+        rotationDeg: [0, 0, -6],
+        tag: 'implant',
+      });
+      for (const sy of [0.2, -0.8, -2.5, -3.5]) {
+        prims.push({
+          shape: 'capsule',
+          material: 'titanium',
+          priority: 7,
+          center: [0.85, sy, z],
+          halfExtents: [0.16, 0.85, 0.16],
+          rotationDeg: [0, 0, 86],
+          tag: 'implant',
+        });
+      }
+    }
+  } else {
+    // AP C-Spine
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, 0.6, z],
+      halfExtents: [5.4, 9.8, 5.2],
+      tag: 'soft',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, -9.2, z],
+      halfExtents: [11.2, 4.4, 6.2],
+      tag: 'soft',
+    });
+    // Trachea midline air stripe
+    prims.push({
+      shape: 'capsule',
+      material: 'air',
+      priority: 6,
+      center: [0, -1.8, z - 2.6],
+      halfExtents: [0.85, 6.8, 0.85],
+      tag: 'airway',
+    });
+    // Mandible / skull base shadow at top
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [0, 8.8, z - 2.2],
+      halfExtents: [4.2, 1.4, 2.2],
+      tag: 'bone',
+    });
+    // C2–C7 vertebrae + transverse + spinous processes
+    for (let i = 0; i < 6; i++) {
+      const cy = 5.4 - i * 2.3;
+      prims.push({
+        shape: 'box',
+        material: 'bone',
+        priority: 5,
+        center: [0, cy, z + 0.8],
+        halfExtents: [1.55 + i * 0.08, 0.72, 1.15],
+        tag: 'bone',
+      });
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [0, cy - 0.15, z + 2.8],
+        halfExtents: [0.28, 0.45, 0.28],
+        tag: 'bone',
+      });
+      for (const side of [-1, 1] as const) {
+        prims.push({
+          shape: 'capsule',
+          material: 'bone',
+          priority: 5,
+          center: [side * (2.25 + i * 0.08), cy, z + 1.2],
+          halfExtents: [0.34, 0.65, 0.34],
+          rotationDeg: [0, 0, 90],
+          tag: 'bone',
+        });
+      }
+    }
+    // Medial clavicles at bottom
+    for (const side of [-1, 1] as const) {
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [side * 5.6, -9.2, z - 2.5],
+        halfExtents: [0.58, 4.2, 0.58],
+        rotationDeg: [0, 0, side * -82],
+        tag: 'bone',
+      });
+    }
+
+    if (implantEnabled) {
+      prims.push({
+        shape: 'box',
+        material: 'titanium',
+        priority: 7,
+        center: [0, -1.6, z - 0.8],
+        halfExtents: [0.75, 3.0, 0.22],
+        tag: 'implant',
+      });
+    }
+  }
+
+  return {
+    exam: 'cSpine',
+    referenceThicknessCm: 12,
+    referenceMas: 12,
+    referenceKvp: 74,
+    referenceSidCm: 150,
+    detectorSizeCm: [22, 26],
+    primitives: prims,
+  };
+}
+
+function buildLSpinePhantom(projection: ProjectionId, implantEnabled: boolean): PhantomDefinition {
+  const z = 11.0;
+  const prims: PhantomPrimitive[] = [];
+
+  if (projection === 'LAT') {
+    // Lateral lumbar torso envelope
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, 0, z],
+      halfExtents: [11.2, 20.8, 12.6],
+      tag: 'soft',
+    });
+
+    // Anterior bowel gas pockets (+x)
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'air',
+      priority: 6,
+      center: [6.8, 5.2, z],
+      halfExtents: [2.0, 2.5, 2.4],
+      tag: 'airway',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'air',
+      priority: 6,
+      center: [6.2, -3.5, z],
+      halfExtents: [1.8, 2.2, 2.2],
+      tag: 'airway',
+    });
+
+    // Classic lumbar lordosis curved column (L1–L5) + sacrum S1–S2 curving posteriorly (-x)
+    for (let i = 0; i < 5; i++) {
+      const ly = 11.2 - i * 4.55;
+      const lordosisX = Math.sin((i / 4.2) * Math.PI) * 1.65 - 0.8;
+      const tilt = (i - 2) * -6.5;
+      prims.push({
+        shape: 'box',
+        material: 'bone',
+        priority: 5,
+        center: [lordosisX, ly, z],
+        halfExtents: [2.25, 1.55, 2.35],
+        rotationDeg: [0, 0, tilt],
+        tag: 'bone',
+      });
+      // Thick horizontal spinous process posteriorly (-x)
+      prims.push({
+        shape: 'box',
+        material: 'bone',
+        priority: 5,
+        center: [lordosisX - 4.2, ly - 0.4, z],
+        halfExtents: [1.65, 0.72, 0.55],
+        rotationDeg: [0, 0, tilt * 0.6],
+        tag: 'bone',
+      });
+    }
+    // Sacral base S1–S2 tilted back
+    prims.push({
+      shape: 'box',
+      material: 'bone',
+      priority: 5,
+      center: [-1.8, -12.6, z],
+      halfExtents: [2.5, 3.4, 2.8],
+      rotationDeg: [0, 0, 26],
+      tag: 'bone',
+    });
+
+    if (implantEnabled) {
+      // Lateral view pedicle screws + posterior vertical titanium rod (L3–L5)
+      prims.push({
+        shape: 'capsule',
+        material: 'titanium',
+        priority: 7,
+        center: [-3.4, -2.5, z + 1.2],
+        halfExtents: [0.32, 5.2, 0.32],
+        rotationDeg: [0, 0, -10],
+        tag: 'implant',
+      });
+      for (let i = 2; i < 5; i++) {
+        const ly = 11.2 - i * 4.55;
+        const lordosisX = Math.sin((i / 4.2) * Math.PI) * 1.65 - 0.8;
+        prims.push({
+          shape: 'capsule',
+          material: 'titanium',
+          priority: 7,
+          center: [lordosisX - 1.2, ly, z + 1.2],
+          halfExtents: [0.28, 2.4, 0.28],
+          rotationDeg: [0, 0, 90],
+          tag: 'implant',
+        });
+      }
+    }
+  } else {
+    // AP L-Spine
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'softTissue',
+      priority: 1,
+      center: [0, 0, z],
+      halfExtents: [14.5, 20.8, 10.6],
+      tag: 'soft',
+    });
+    // Flank fat / psoas borders
+    for (const side of [-1, 1] as const) {
+      prims.push({
+        shape: 'capsule',
+        material: 'adipose',
+        priority: 2,
+        center: [side * 7.6, 1.0, z],
+        halfExtents: [0.85, 9.5, 3.0],
+        rotationDeg: [0, 0, side * 10],
+        tag: 'soft',
+      });
+    }
+    // Scattered bowel gas
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'air',
+      priority: 6,
+      center: [6.4, 6.2, z - 4.0],
+      halfExtents: [2.1, 1.8, 1.9],
+      tag: 'airway',
+    });
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'air',
+      priority: 6,
+      center: [-6.8, -1.8, z - 4.0],
+      halfExtents: [1.9, 1.6, 1.7],
+      tag: 'airway',
+    });
+
+    // T12 + 12th rib pair
+    for (const side of [-1, 1] as const) {
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [side * 5.6, 15.6, z + 4.8],
+        halfExtents: [0.42, 3.8, 0.42],
+        rotationDeg: [0, 0, side * 110],
+        tag: 'bone',
+      });
+    }
+
+    // L1–L5 vertebral bodies, transverse processes, spinous processes & pedicle eyes
+    for (let i = 0; i < 5; i++) {
+      const ly = 11.4 - i * 4.55;
+      const hw = 2.4 + i * 0.14;
+      prims.push({
+        shape: 'box',
+        material: 'bone',
+        priority: 5,
+        center: [0, ly, z + 4.6],
+        halfExtents: [hw, 1.55, 2.0],
+        tag: 'bone',
+      });
+      // Spinous process midline teardrop
+      prims.push({
+        shape: 'capsule',
+        material: 'bone',
+        priority: 5,
+        center: [0, ly - 0.15, z + 7.2],
+        halfExtents: [0.44, 0.92, 0.44],
+        tag: 'bone',
+      });
+      for (const side of [-1, 1] as const) {
+        prims.push({
+          shape: 'capsule',
+          material: 'bone',
+          priority: 5,
+          center: [side * (hw + 1.8), ly + 0.1, z + 5.6],
+          halfExtents: [0.42, 1.55, 0.42],
+          rotationDeg: [0, 0, 90],
+          tag: 'bone',
+        });
+      }
+    }
+
+    // Sacrum & medial iliac crest hints
+    prims.push({
+      shape: 'ellipsoid',
+      material: 'bone',
+      priority: 5,
+      center: [0, -14.2, z + 5.0],
+      halfExtents: [5.6, 5.2, 1.8],
+      tag: 'bone',
+    });
+    for (const side of [-1, 1] as const) {
+      prims.push({
+        shape: 'ellipsoid',
+        material: 'bone',
+        priority: 5,
+        center: [side * 9.8, -13.2, z + 2.8],
+        halfExtents: [4.8, 5.2, 0.9],
+        tag: 'bone',
+      });
+    }
+
+    if (implantEnabled) {
+      // Bilateral posterior pedicle screws + titanium vertical fixation rods (L3–L5)
+      for (const side of [-1, 1] as const) {
+        prims.push({
+          shape: 'capsule',
+          material: 'titanium',
+          priority: 7,
+          center: [side * 1.9, -2.2, z + 6.4],
+          halfExtents: [0.3, 5.4, 0.3],
+          tag: 'implant',
+        });
+        for (let i = 2; i < 5; i++) {
+          const ly = 11.4 - i * 4.55;
+          prims.push({
+            shape: 'ellipsoid',
+            material: 'titanium',
+            priority: 7,
+            center: [side * 1.9, ly, z + 6.0],
+            halfExtents: [0.65, 0.65, 0.9],
+            tag: 'implant',
+          });
+        }
+      }
+    }
+  }
+
+  return {
+    exam: 'lSpine',
+    referenceThicknessCm: 22,
+    referenceMas: 40,
+    referenceKvp: 84,
+    referenceSidCm: 100,
+    detectorSizeCm: [26, 42],
+    primitives: prims,
+  };
+}
+
 export function getPhantomPrimitives(
   exam: ExamId,
   projection: ProjectionId,
@@ -993,6 +2443,20 @@ export function getPhantomPrimitives(
       return buildSkullPhantom(projection, implantEnabled);
     case 'stepWedge':
       return buildStepWedgePhantom(implantEnabled);
+    case 'shoulder':
+      return buildShoulderPhantom(implantEnabled);
+    case 'elbow':
+      return buildElbowPhantom(projection, implantEnabled);
+    case 'ankle':
+      return buildAnklePhantom(projection, implantEnabled);
+    case 'pelvis':
+      return buildPelvisPhantom(implantEnabled);
+    case 'abdomen':
+      return buildAbdomenPhantom(implantEnabled);
+    case 'cSpine':
+      return buildCSpinePhantom(projection, implantEnabled);
+    case 'lSpine':
+      return buildLSpinePhantom(projection, implantEnabled);
   }
 }
 

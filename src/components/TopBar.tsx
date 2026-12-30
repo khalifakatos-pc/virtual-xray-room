@@ -3,6 +3,7 @@ import {
   Activity,
   Box,
   ClipboardCheck,
+  FileImage,
   Flame,
   Info,
   Languages,
@@ -18,7 +19,7 @@ export interface TopBarProps {
   onOpenInfo: () => void;
 }
 
-const MODE_ORDER: LabMode[] = ['room', 'tube', 'physics', 'scenarios'];
+const MODE_ORDER: LabMode[] = ['room', 'tube', 'physics', 'scenarios', 'dicom'];
 
 function ModeIcon({ mode }: { mode: LabMode }) {
   switch (mode) {
@@ -30,6 +31,8 @@ function ModeIcon({ mode }: { mode: LabMode }) {
       return <Activity className="w-4 h-4 shrink-0" aria-hidden="true" />;
     case 'scenarios':
       return <ClipboardCheck className="w-4 h-4 shrink-0" aria-hidden="true" />;
+    case 'dicom':
+      return <FileImage className="w-4 h-4 shrink-0" aria-hidden="true" />;
   }
 }
 

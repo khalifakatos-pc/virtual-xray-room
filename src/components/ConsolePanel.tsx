@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { getDictionary } from '../i18n';
 import { EXAM_PROJECTIONS, useLabStore } from '../store/useLabStore';
 import type { DoseMetrics, ExamId, GridOption } from '../types/lab';
+import { PositioningGuideCard } from './PositioningGuideCard';
 
 export interface ConsolePanelProps {
   metrics: DoseMetrics;
@@ -20,7 +21,20 @@ export interface ConsolePanelProps {
   section?: 'all' | 'technique' | 'positioning' | 'dose';
 }
 
-const EXAMS_ORDER: ExamId[] = ['chest', 'hand', 'knee', 'skull', 'stepWedge'];
+const EXAMS_ORDER: ExamId[] = [
+  'chest',
+  'hand',
+  'knee',
+  'skull',
+  'shoulder',
+  'elbow',
+  'ankle',
+  'pelvis',
+  'abdomen',
+  'cSpine',
+  'lSpine',
+  'stepWedge',
+];
 const GRID_OPTIONS: GridOption[] = ['off', '8:1', '12:1'];
 
 const MAS_MIN = 0.5;
@@ -213,7 +227,7 @@ export function ConsolePanel({
           {/* Exam Chips */}
           <div className="space-y-1">
             <span className="text-[11px] font-medium text-slate-400">{dict.controls.exam}</span>
-            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {EXAMS_ORDER.map((examId) => {
                 const active = params.exam === examId;
                 return (
@@ -262,6 +276,11 @@ export function ConsolePanel({
             </div>
           </div>
         </SectionCard>
+      )}
+
+      {/* Clark-inspired Positioning Guide */}
+      {(section === 'all' || section === 'positioning') && (
+        <PositioningGuideCard defaultExpanded={false} compact />
       )}
 
       {/* Exposure Factors */}
